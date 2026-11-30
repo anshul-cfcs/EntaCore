@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Account;
+﻿using Application.DTOs;
 using Application.Interfaces;
 using Application.Interfaces.Database;
 using Domain.CommonModels;

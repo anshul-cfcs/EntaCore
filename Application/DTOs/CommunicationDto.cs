@@ -3,8 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Application.DTOs.Communication
+namespace Application.DTOs
 {
+    public class CommunicationDto
+    {
+    }
     public class CommunicationLogRequest
     {
         public int CompanyId { get; set; }
@@ -32,5 +35,11 @@ namespace Application.DTOs.Communication
         public string? ErrorMessage { get; set; }
 
         public long? CreatedBy { get; set; }
+    }
+    public class CommunicationLogListDto
+    {
+    }
+    public class CommunicationLogFilter
+    {
     }
 }

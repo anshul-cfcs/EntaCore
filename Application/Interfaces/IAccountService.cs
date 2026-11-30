@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Account;
+﻿using Application.DTOs;
 using Domain.CommonModels;
 using System;
 using System.Collections.Generic;

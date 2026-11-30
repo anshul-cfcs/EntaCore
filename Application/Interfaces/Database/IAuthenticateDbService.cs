@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Account;
+﻿using Application.DTOs;
 
 namespace Application.Interfaces.Database
 {
@@ -11,6 +11,7 @@ namespace Application.Interfaces.Database
         Task<LoginResultDto?> ChangePasswordAsync(long userLoginId, ChangePasswordRequest request);
         Task<LoginResultDto?> LoginOtpRegenerateAsync(LoginOTPRegenerateRequest request);
         Task<bool> LogoutAsync(long userLoginId, byte[] hashedToken);
+        Task<LoginResultDto?> GenerateSetPasswordLinkAsync(string userName, long updatedBy);
         Task<LoginCompanyAccessDto?> GetLoginCompanyAccessAsync(int companyId);
     }
 }

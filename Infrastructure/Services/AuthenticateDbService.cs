@@ -1,5 +1,6 @@
-﻿using Application.DTOs.Account;
+﻿using Application.DTOs;
 using Application.Interfaces.Database;
+using Azure.Core;
 using Dapper;
 using Domain.Exceptions;
 using Infrastructure.Data;
@@ -168,6 +169,24 @@ namespace Infrastructure.Services
                 GracePeriodDays = x.GracePeriodDays
             })
             .FirstOrDefaultAsync();
+        }
+
+        public async Task<LoginResultDto?> GenerateSetPasswordLinkAsync(string userName, long updatedBy)
+        {
+            var parameters = new
+            {
+                UserName = userName,
+                UpdatedBy = updatedBy
+            };
+            using var connection = _connectionFactory.CreateConnection();
+            try
+            {
+                return await connection.QuerySingleOrDefaultAsync<LoginResultDto>(StoredProcudures.Account.GenerateSetPasswordLink, parameters, commandType: CommandType.StoredProcedure);
+            }
+            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
+            {
+                throw new AppException(ex.Message, statusCode: 401);
+            }
         }
     }
 }

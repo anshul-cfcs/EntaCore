@@ -1,15 +1,19 @@
-﻿using Application.DTOs.SuperAdmin;
+﻿using Application.DTOs;
 using Domain.CommonModels;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application.Interfaces
 {
     public interface ISuperAdminCompanyService
     {
+        //------------------------ Company ---------------------------- 
         Task<PagingMeta> GetCompanyListAsync(CompanyFilters filter);
-        Task<PagingMeta> CreateCompanyAsync(CompanyInsUpdtRequest request);
+        Task<ResponseJson> GetCompanyDetailAsync(int companyId);
+        Task<ResponseJson> CreateCompanyAsync(CompanyInsUpdtRequest request);
+        Task<ResponseJson> UpdateCompanyAsync(CompanyInsUpdtRequest request);
+
+        //------------------------ Company Admin ---------------------------- 
+        Task<ResponseJson> AdminInsUpdtAsync(AdminInsUpdtRequestDto request);
+        Task<PagingMeta> AdminListAsync(AdminListFilterDto filter);
+        Task<ResponseJson> AdminDetailAsync(int companyID);
     }
 }

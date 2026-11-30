@@ -2,6 +2,7 @@
 using Application.Interfaces.Database;
 using Application.Services;
 using Infrastructure.Data;
+using Infrastructure.Options;
 using Infrastructure.Services;
 using Infrastructure.Services.Database;
 using Infrastructure.Services.Security;
@@ -65,6 +66,7 @@ namespace EntaCoreAPI.Extensions
             services.AddAuthorization();
             services.AddHttpContextAccessor();
             services.AddMemoryCache();
+            services.Configure<FileUploadOptions>(configuration.GetSection("FileUpload"));
         }
 
         private static void AddCoreServices(IServiceCollection services)

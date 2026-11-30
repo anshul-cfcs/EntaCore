@@ -11,6 +11,8 @@ namespace Infrastructure.Helpers
             public const string GetCompanyList = "dbo.CompanyList";
             public const string GetCompanyDetail = "dbo.CompanyDetail";
             public const string CompanyInsUpdt = "dbo.CompanyInsUpdt";
+            public const string AdminList = "dbo.AdminList";
+            public const string AdminInsUpdt = "dbo.AdminInsUpdt";
         }
         public static class Account
         {
@@ -20,6 +22,7 @@ namespace Infrastructure.Helpers
             public const string UserResetPassword = "dbo.UserResetPassword";
             public const string UserPasswordUpdate = "dbo.UserPasswordUpdate";
             public const string LoginOTPRegenerate = "dbo.LoginOTPRegenerate";
+            public const string GenerateSetPasswordLink = "dbo.GenerateSetPasswordLink";
         }
     }
 }

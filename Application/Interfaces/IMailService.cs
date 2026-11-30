@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Mail;
+﻿using Application.DTOs;
 
 namespace Application.Interfaces
 {

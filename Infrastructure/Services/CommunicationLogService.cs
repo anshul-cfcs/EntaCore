@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Communication;
+﻿using Application.DTOs;
 using Application.Interfaces;
 using Infrastructure.Data;
 using System;

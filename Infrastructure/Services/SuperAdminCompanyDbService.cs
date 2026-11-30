@@ -1,23 +1,18 @@
-﻿using Application.DTOs.Account;
-using Application.DTOs.SuperAdmin;
+﻿using Application.DTOs;
 using Application.Interfaces;
 using Application.Interfaces.Database;
-using Azure.Core;
 using Dapper;
 using Domain.CommonModels;
+using Domain.Enums;
 using Domain.Exceptions;
 using Infrastructure.Data;
 using Infrastructure.Helpers;
 using Infrastructure.Options;
 using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
+using Microsoft.SqlServer.Server;
+using System.ComponentModel.Design;
 using System.Data;
-using System.Numerics;
-using System.Text;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Infrastructure.Services
 {
@@ -38,6 +33,7 @@ namespace Infrastructure.Services
             _companyFolderService = companyFolderService;
             _fileUploadOptions = fileUploadOptions.Value;
         }
+        //------------------------ Company ----------------------------------------------- 
         public async Task<PagedResult<CompanyListDto>> GetCompanyListAsync(CompanyFilters filter)
         {
             var parameters = new
@@ -51,19 +47,30 @@ namespace Infrastructure.Services
             };
 
             using var connection = _connectionFactory.CreateConnection();
-            using var results = await connection.QueryMultipleAsync(StoredProcudures.SuperAdmin.GetCompanyList, parameters, commandType: CommandType.StoredProcedure);
-
-            var totalCount = await results.ReadSingleAsync<int>();
-            var companies = (await results.ReadAsync<CompanyListDto>()).ToList();
-
-            return new PagedResult<CompanyListDto>
+            try
             {
-                TotalCount = totalCount,
-                NextPageAvailable = (long)filter.PageNo * filter.PageSize < totalCount,
-                Items = companies
-            };
-        }
+                using var results = await connection.QueryMultipleAsync(StoredProcudures.SuperAdmin.GetCompanyList, parameters, commandType: CommandType.StoredProcedure);
 
+                var totalCount = await results.ReadSingleAsync<int>();
+                var companies = (await results.ReadAsync<CompanyListDto>()).ToList();
+
+                return new PagedResult<CompanyListDto>
+                {
+                    TotalCount = totalCount,
+                    NextPageAvailable = (long)filter.PageNo * filter.PageSize < totalCount,
+                    Items = companies
+                };
+            }
+            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
+            {
+                throw new AppException(ex.Message, statusCode: 401);
+            }
+        }
+        public async Task<CompanyDetailDto> GetCompanyDetailAsync(int companyID)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+            return await connection.QuerySingleOrDefaultAsync<CompanyDetailDto>(StoredProcudures.SuperAdmin.GetCompanyDetail, new { companyID }, commandType: CommandType.StoredProcedure);
+        }
         public async Task<int> CreateCompanyAsync(CompanyInsUpdtRequest request, long LoginUserId)
         {
             request.Company.CompanyCode = await GenerateCompanyCodeAsync(request.Company.CompanyName);
@@ -140,13 +147,13 @@ namespace Infrastructure.Services
         {
             if (!string.IsNullOrWhiteSpace(request.Company.CompanyLogo))
             {
-                var logoFolderPath = _companyFolderService.EnsureSubFolder(request.Company.CompanyName, CompanyFolderNames.Logo);
+                var logoFolderPath = _companyFolderService.EnsureSubFolder(request.Company.CompanyCode, CompanyFolderNames.Logo);
 
                 var fileName = await _fileStorageService.UploadBase64FileAsync(request.Company.CompanyLogo, logoFolderPath, _fileUploadOptions.AllowedExtensions.ToArray(), _fileUploadOptions.MaxSizeMb);
 
                 if (!string.IsNullOrWhiteSpace(fileName))
                 {
-                    request.Company.CompanyLogo = _companyFolderService.GetFileUrl(request.Company.CompanyName, CompanyFolderNames.Logo, fileName);
+                    request.Company.CompanyLogo = _companyFolderService.GetFileUrl(request.Company.CompanyCode, CompanyFolderNames.Logo, fileName);
                 }
             }
 
@@ -207,38 +214,13 @@ namespace Infrastructure.Services
         }
         private async Task<string> GenerateCompanyCodeAsync(string companyName)
         {
-            var prefix = BuildCompanyCodePrefix(companyName);
+            var namePrefix = BuildCompanyCodePrefix(companyName);
+            var prefix = new string(namePrefix.Where(c => c is (>= 'A' and <= 'Z') or (>= '0' and <= '9')).ToArray()).PadRight(4, 'X');
 
-            var counter = await _context.CompanyCodeCounters
-                .FromSqlInterpolated($@"
-            SELECT *
-            FROM dbo.CompanyCodeCounter WITH (UPDLOCK, HOLDLOCK)
-            WHERE Prefix = {prefix}").FirstOrDefaultAsync();
+            using var connection = _connectionFactory.CreateConnection();
+            var number = await connection.QuerySingleAsync<int>("SELECT NEXT VALUE FOR dbo.CompanyCodeSequence;");
 
-            int nextNumber;
-
-            if (counter == null)
-            {
-                counter = new CompanyCodeCounter
-                {
-                    Prefix = prefix,
-                    LastNumber = 1,
-                    UpdatedAt = DateTime.UtcNow
-                };
-
-                _context.CompanyCodeCounters.Add(counter);
-                nextNumber = 1;
-            }
-            else
-            {
-                counter.LastNumber += 1;
-                counter.UpdatedAt = DateTime.UtcNow;
-                nextNumber = counter.LastNumber;
-            }
-
-            await _context.SaveChangesAsync();
-
-            return $"{prefix}{nextNumber:D3}";
+            return FormattableString.Invariant($"{prefix}C{number:D8}");
         }
         private static string BuildCompanyCodePrefix(string companyName)
         {
@@ -264,11 +246,75 @@ namespace Infrastructure.Services
 
             return $"{firstWordPart}{words[1][0]}{words[2][0]}";
         }
-
         private static string CleanCompanyWord(string word)
         {
 
             return new string(word.Where(char.IsLetterOrDigit).ToArray());
         }
+        private static readonly HashSet<string> CompanyCodeIgnoreWords = new(StringComparer.OrdinalIgnoreCase) { "AND", "THE", "OF", "FOR", "PVT", "PRIVATE", "LTD", "LIMITED", "LLP", "INC", "CORP", "COMPANY", "CO" };
+
+
+        //------------------------ Company Admin ----------------------------------------- 
+        public async Task<PagedResult<AdminListDto>> GetAdminListAsync(AdminListFilterDto filter)
+        {
+            var parameters = new
+            {
+                SearchString = filter.SearchString?.Trim() ?? string.Empty,
+                filter.Active,
+                filter.PageNo,
+                filter.PageSize,
+                SortColumn = filter.SortColumnName?.Trim() ?? string.Empty,
+                filter.SortDirection,
+                CompanyID = filter.CompanyId,
+                RoleID = (int)LoginType.CompanyAdmin
+            };
+
+            using var connection = _connectionFactory.CreateConnection();
+            try 
+            {
+                using var result = await connection.QueryMultipleAsync(StoredProcudures.SuperAdmin.AdminList, parameters, commandType: CommandType.StoredProcedure);
+
+                var totalCount = await result.ReadSingleAsync<int>();
+                var results = (await result.ReadAsync<AdminListDto>()).ToList();
+
+
+                return new PagedResult<AdminListDto>
+                {
+                    TotalCount = totalCount,
+                    NextPageAvailable = (long)filter.PageNo * filter.PageSize < totalCount,
+                    Items = results
+                };
+            }
+            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
+            {
+                throw new AppException(ex.Message, statusCode: 401);
+            }
+        }
+
+        public async Task<AdminInsUpdtResultDto> AdminInsUpdtAsync(AdminInsUpdtRequestDto request, long updatedByUserLoginId)
+        {
+            var parameters = new
+            {
+                CompanyID = request.CompanyId,
+                EmailID = request.EmailId,
+                request.UserName,
+                request.FirstName,
+                request.MiddleName,
+                request.LastName,
+                LoginUserID = updatedByUserLoginId
+            };
+            using var connection = _connectionFactory.CreateConnection();
+            try
+            {
+                return await connection.QuerySingleOrDefaultAsync<AdminInsUpdtResultDto>(StoredProcudures.SuperAdmin.AdminInsUpdt, parameters, commandType: CommandType.StoredProcedure);
+            }
+            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
+            {
+                throw new AppException(ex.Message, statusCode: 401);
+            }
+        }
+
+        
+
     }
 }

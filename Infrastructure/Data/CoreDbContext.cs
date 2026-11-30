@@ -18,6 +18,8 @@ public partial class CoreDbContext : DbContext
 
     public virtual DbSet<CareOfTypeMaster> CareOfTypeMasters { get; set; }
 
+    public virtual DbSet<CompanyCodeCounter> CompanyCodeCounters { get; set; }
+
     public virtual DbSet<CompanyMaster> CompanyMasters { get; set; }
 
     public virtual DbSet<ConfigValue> ConfigValues { get; set; }
@@ -62,6 +64,20 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.Name)
                 .HasMaxLength(200)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<CompanyCodeCounter>(entity =>
+        {
+            entity.HasKey(e => e.Prefix);
+
+            entity.ToTable("CompanyCodeCounter");
+
+            entity.Property(e => e.Prefix)
+                .HasMaxLength(10)
+                .IsUnicode(false);
+            entity.Property(e => e.UpdatedAt)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
         });
 
         modelBuilder.Entity<CompanyMaster>(entity =>
@@ -662,6 +678,9 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.PasswordHash).HasMaxLength(1000);
             entity.Property(e => e.UserLoginId).HasColumnName("UserLoginID");
         });
+        modelBuilder.HasSequence<int>("CompanyCodeSequence")
+            .HasMin(1L)
+            .HasMax(99999999L);
 
         OnModelCreatingPartial(modelBuilder);
     }
