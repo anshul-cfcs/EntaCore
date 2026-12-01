@@ -24,4 +24,6 @@ public partial class CountryMaster
     public DateTime? UpdatedAt { get; set; }
 
     public long? UpdatedBy { get; set; }
+
+    public int? CompanyId { get; set; }
 }

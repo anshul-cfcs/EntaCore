@@ -1,7 +1,5 @@
 ﻿using Application.DTOs;
-using Application.DTOs.Mail;
 using Application.Interfaces;
-using Domain.CommonModels;
 using Infrastructure.Data;
 using Infrastructure.Services.MailTemplate;
 using Microsoft.EntityFrameworkCore;

@@ -201,6 +201,7 @@ public partial class CoreDbContext : DbContext
             entity.ToTable("CountryMaster");
 
             entity.Property(e => e.CountryId).HasColumnName("CountryID");
+            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CountryCode)
                 .HasMaxLength(20)
                 .IsUnicode(false);
@@ -282,6 +283,8 @@ public partial class CoreDbContext : DbContext
                 .HasMaxLength(302)
                 .IsUnicode(false)
                 .HasComputedColumnSql("((Trim(isnull([FirstName]+' ',''))+isnull([MiddleName]+' ',''))+isnull([LastName],''))", true);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.IsDeleted).HasDefaultValue(false);
             entity.Property(e => e.LastName)
                 .HasMaxLength(100)
                 .IsUnicode(false);
@@ -564,6 +567,7 @@ public partial class CoreDbContext : DbContext
             entity.ToTable("StateMaster");
 
             entity.Property(e => e.StateId).HasColumnName("StateID");
+            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CountryId).HasColumnName("CountryID");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())", "DF__StateMast__Creat__6E8B6712")

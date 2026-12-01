@@ -205,7 +205,7 @@ namespace Application.Services
 
             if (mailConfigId <= 0) throw new AppException("Invalid ConfigID.");
 
-            var result = await _dbService.GetMailConfigDetailAsync(mailConfigId);
+            var result = await _dbService.GetMailConfigDetailAsnc(mailConfigId);
 
             if (result == null) throw new AppException("Configuration not found.");
             return new ResponseJson(new Meta(1, "Success"), result);

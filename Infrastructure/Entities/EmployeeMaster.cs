@@ -71,6 +71,10 @@ public partial class EmployeeMaster
 
     public int? BranchId { get; set; }
 
+    public bool? IsActive { get; set; }
+
+    public bool? IsDeleted { get; set; }
+
     public virtual CompanyMaster? Company { get; set; }
 
     public virtual ICollection<EmployeeMaster> InverseManager { get; set; } = new List<EmployeeMaster>();
