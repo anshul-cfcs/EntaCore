@@ -48,7 +48,7 @@ namespace EntaCoreAPI.Controllers
             }
         }
 
-        [HttpGet("{companyId:int}")]
+        [HttpGet("CompanyDetail/{companyId:int}")]
         public async Task<IActionResult> GetCompanyDetail(int companyId)
         {
             try
@@ -69,7 +69,7 @@ namespace EntaCoreAPI.Controllers
         {
             try
             {
-                var result = await _service.GetAdminListAsync(filter);
+                var result = await _service.AdminListAsync(filter);
                 return Ok(result);
             }
             catch (AppException ex)
@@ -92,7 +92,7 @@ namespace EntaCoreAPI.Controllers
             }
         }
 
-        [HttpGet("{UserLoginId:int}")]
+        [HttpGet("AdminDetail/{UserLoginId:int}")]
         public async Task<IActionResult> AdminDetail(int UserLoginId)
         {
             try
@@ -107,5 +107,44 @@ namespace EntaCoreAPI.Controllers
         }
 
         //======================================= Company Mail Configuration =============================================
+        [HttpPost("MailConfigList")]
+        public async Task<IActionResult> MailConfigurationList([FromBody] MailConfigListRequest filter)
+        {
+            try
+            {
+                var result = await _service.MailConfigListAsync(filter);
+                return Ok(result);
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+        [HttpGet("MailConfigDetail/{mailConfigId:int}")]
+        public async Task<IActionResult> MailConfigDetail(int mailConfigId)
+        {
+            try
+            {
+                var result = await _service.MailConfigDetailAsync(mailConfigId);
+                return Ok(result);
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+        [HttpPost("MailConfigInsUpdt")]
+        public async Task<IActionResult> MailConfigInsUpdt([FromBody] MailConfigInsUpdRequest request)
+        {
+            try
+            {
+                var result = await _service.MailConfigInsUpdtAsync(request);
+                return Ok(result);
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
     }
 }

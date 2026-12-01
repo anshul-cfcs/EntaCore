@@ -14,9 +14,10 @@ namespace Application.Interfaces.Database
         //------------------------ Company Admin ---------------------------- 
         Task<AdminInsUpdtResultDto> AdminInsUpdtAsync(AdminInsUpdtRequestDto request, long updatedByUserLoginId);
         Task<PagedResult<AdminListDto>> GetAdminListAsync(AdminListFilterDto filter);
-
+        Task<AdminDetailDto?> GetAdminDetailAsync(int adminID);
         //------------------------ Company Mail Configuration ---------------------------- 
-        //Task<Guid> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request, bool canUseDefaultConfiguration);
-        //Task<List<MailConfigListDto>> GetMailConfigListAsync(int companyId, bool defaultOnly);
+        Task<Guid> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request, long LoginUserId);
+        Task<List<MailConfigListResultDto>> GetMailConfigListAsync(int companyId);
+        Task<MailConfigDetailDto> GetMailConfigDetailAsnc(int mailConfigID);
     }
 }

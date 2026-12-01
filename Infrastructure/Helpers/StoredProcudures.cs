@@ -11,8 +11,14 @@ namespace Infrastructure.Helpers
             public const string GetCompanyList = "dbo.CompanyList";
             public const string GetCompanyDetail = "dbo.CompanyDetail";
             public const string CompanyInsUpdt = "dbo.CompanyInsUpdt";
+
             public const string AdminList = "dbo.AdminList";
             public const string AdminInsUpdt = "dbo.AdminInsUpdt";
+            public const string AdminDetail = "dbo.AdminDetail";
+
+            public const string MailConfigList = "dbo.MailConfigList";
+            public const string MailConfigDetail = "dbo.MailConfigDetail";
+            public const string MailConfigInsUpdt = "dbo.MailConfigInsUpdt";
         }
         public static class Account
         {

@@ -27,7 +27,7 @@ namespace Application.Services
             _accountMailService = accountMailService;
         }
 
-        //-------------------------------------------- Company ------------------------------------------- 
+        //-------------------------------------------- Company ------------------------------------------------ 
         public async Task<PagingMeta> GetCompanyListAsync(CompanyFilters filter)
         {
             filter.PageNo = Math.Max(filter.PageNo, 1);
@@ -111,7 +111,7 @@ namespace Application.Services
             var loginUserID = _currentUserService.GetUserLoginId();
             if (loginUserID <= 0) throw new AppException("Invalid login user.");
 
-            var isCreate = request.EmployeeId == Guid.Empty;
+            var isCreate = request.UserID == 0;
             var result = await _dbService.AdminInsUpdtAsync(request, loginUserID);
 
             if (request.SendSetPasswordLinkOnEmail)
@@ -125,7 +125,6 @@ namespace Application.Services
 
             return new ResponseJson(new Meta(1, isCreate ? "Admin created successfully" : "Admin updated successfully"), result);
         }
-
         public async Task<PagingMeta> AdminListAsync(AdminListFilterDto filter)
         {
             if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin) throw new AppException("You are not authorized to access this.", 403);
@@ -146,10 +145,17 @@ namespace Application.Services
 
             return new PagingMeta(new Meta(1, result.Items.Any() ? "Success" : "Data Not Found"), new data(filter.PageNo, result.TotalCount, result.NextPageAvailable, arr));
         }
-
-        public async Task<ResponseJson> AdminDetailAsync(int companyID)
+        public async Task<ResponseJson> AdminDetailAsync(int adminID)
         {
-            throw new NotImplementedException();
+            if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin)
+                throw new AppException("You are not authorized to access this.", 403);
+
+            if (adminID <= 0) throw new AppException("Invalid AdminID.");
+
+            var result = await _dbService.GetAdminDetailAsync(adminID);
+
+            if (result == null) throw new AppException("Admin not found.");
+            return new ResponseJson(new Meta(1, "Success"), result);
         }
         private static void ValidateAdminInsUpdt(AdminInsUpdtRequestDto request)
         {
@@ -162,6 +168,59 @@ namespace Application.Services
 
             if (request.SendSetPasswordLinkOnEmail && !request.EmailId.Contains("@"))
                 throw new AppException("Valid email id is required to send set password link.");
+        }
+
+
+        //-------------------------------------------- Mail Configuration --------------------------------------
+        public async Task<ResponseJson> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request)
+        {
+            ValidateMailConfig(request);
+
+            if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin)
+                throw new AppException("You are not authorized to access this.", 403);
+
+            var loginUserID = _currentUserService.GetUserLoginId();
+            if (loginUserID <= 0) throw new AppException("Invalid login user.");
+
+            var isCreate = request.MailConfigurationId == Guid.Empty;
+            var result = await _dbService.MailConfigInsUpdtAsync(request, loginUserID);
+
+            return new ResponseJson(new Meta(1, isCreate ? "Mail Config created successfully" : "Mail Config updated successfully"), result);
+        }
+
+        public async Task<ResponseJson> MailConfigListAsync(MailConfigListRequest request)
+        {
+            if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin)
+                throw new AppException("You are not authorized to access this.", 403);
+
+            var result = await _dbService.GetMailConfigListAsync(request.CompanyId);
+
+            return new ResponseJson(new Meta(1, result.Any() ? "Success" : "Data Not Found"), result);
+        }
+
+        public async Task<ResponseJson> MailConfigDetailAsync(int mailConfigId)
+        {
+            if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin)
+                throw new AppException("You are not authorized to access this.", 403);
+
+            if (mailConfigId <= 0) throw new AppException("Invalid ConfigID.");
+
+            var result = await _dbService.GetMailConfigDetailAsync(mailConfigId);
+
+            if (result == null) throw new AppException("Configuration not found.");
+            return new ResponseJson(new Meta(1, "Success"), result);
+        }
+        private static void ValidateMailConfig(MailConfigInsUpdRequest request)
+        {
+            if (request.CompanyId <= 0) throw new AppException("Invalid company id.");
+            if (string.IsNullOrWhiteSpace(request.SenderMailId)) throw new AppException("Sender mail id is required.");
+            if (!request.SenderMailId.Contains("@")) throw new AppException("Invalid sender mail id.");
+            if (string.IsNullOrWhiteSpace(request.SenderPasswordHash)) throw new AppException("Sender password is required.");
+            if (string.IsNullOrWhiteSpace(request.Smtpserver)) throw new AppException("SMTP server is required.");
+            if (request.Smtpport <= 0) throw new AppException("SMTP port is required.");
+            if (string.IsNullOrWhiteSpace(request.FromMailId)) throw new AppException("From mail id is required.");
+            if (!request.FromMailId.Contains("@")) throw new AppException("Invalid from mail id.");
+            if (string.IsNullOrWhiteSpace(request.FromName)) throw new AppException("From name is required.");
         }
     }
 }

@@ -9,10 +9,12 @@ using Infrastructure.Data;
 using Infrastructure.Helpers;
 using Infrastructure.Options;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
 using System.ComponentModel.Design;
 using System.Data;
+using static System.Net.WebRequestMethods;
 
 namespace Infrastructure.Services
 {
@@ -66,7 +68,7 @@ namespace Infrastructure.Services
                 throw new AppException(ex.Message, statusCode: 401);
             }
         }
-        public async Task<CompanyDetailDto> GetCompanyDetailAsync(int companyID)
+        public async Task<CompanyDetailDto?> GetCompanyDetailAsync(int companyID)
         {
             using var connection = _connectionFactory.CreateConnection();
             return await connection.QuerySingleOrDefaultAsync<CompanyDetailDto>(StoredProcudures.SuperAdmin.GetCompanyDetail, new { companyID }, commandType: CommandType.StoredProcedure);
@@ -290,7 +292,11 @@ namespace Infrastructure.Services
                 throw new AppException(ex.Message, statusCode: 401);
             }
         }
-
+        public async Task<AdminDetailDto?> GetAdminDetailAsync(int adminID)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+            return await connection.QuerySingleOrDefaultAsync<AdminDetailDto>(StoredProcudures.SuperAdmin.AdminDetail, new { adminID }, commandType: CommandType.StoredProcedure);
+        }
         public async Task<AdminInsUpdtResultDto> AdminInsUpdtAsync(AdminInsUpdtRequestDto request, long updatedByUserLoginId)
         {
             var parameters = new
@@ -314,7 +320,60 @@ namespace Infrastructure.Services
             }
         }
 
-        
 
+        //------------------------ Mail Configuration -------------------------------------
+        public async Task<List<MailConfigListResultDto>> GetMailConfigListAsync(int companyId)
+        {
+            var parameters = new
+            {
+                CompanyID = companyId
+            };
+
+            using var connection = _connectionFactory.CreateConnection();
+            try
+            {
+                using var result = await connection.QueryMultipleAsync(StoredProcudures.SuperAdmin.MailConfigList, parameters, commandType: CommandType.StoredProcedure);
+
+                var totalCount = await result.ReadSingleAsync<int>();
+                var results = (await result.ReadAsync<MailConfigListResultDto>()).ToList();
+
+                return results;
+            }
+            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
+            {
+                throw new AppException(ex.Message, statusCode: 401);
+            }
+        }
+        public async Task<MailConfigDetailDto> GetMailConfigDetailAsnc(int mailConfigID)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+            return await connection.QuerySingleOrDefaultAsync<MailConfigDetailDto>(StoredProcudures.SuperAdmin.MailConfigDetail, new { mailConfigID }, commandType: CommandType.StoredProcedure);
+        }
+        public async Task<Guid> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request, long LoginUserId)
+        {
+            var parameters = new
+            {
+                MailConfigurationID = request.MailConfigurationId,
+                CompanyID = request.CompanyId,
+                SenderMailID = request.SenderMailId,
+                request.SenderPasswordHash,
+                request.Smtpserver,
+                request.Smtpport,
+                request.SslMode,
+                request.FromMailId,
+                request.FromName,
+                request.IsActive,
+                LoginUserID = LoginUserId
+            };
+            using var connection = _connectionFactory.CreateConnection();
+            try
+            {
+                return await connection.QuerySingleOrDefaultAsync<Guid>(StoredProcudures.SuperAdmin.MailConfigInsUpdt, parameters, commandType: CommandType.StoredProcedure);
+            }
+            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
+            {
+                throw new AppException(ex.Message, statusCode: 401);
+            }
+        }
     }
 }
