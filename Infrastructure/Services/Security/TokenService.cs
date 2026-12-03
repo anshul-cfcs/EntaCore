@@ -25,7 +25,7 @@ namespace Infrastructure.Services.Security
                 new Claim(JwtRegisteredClaimNames.Jti, login.AuthCode),
                 new Claim("UserLoginID", login.UserLoginID.ToString()),
                 new Claim("EmployeeID", login.EmployeeID.ToString()),
-                new Claim("CompanyID", login.CompanyID.ToString()),
+                new Claim("TenantID", login.TenantID.ToString()),
                 new Claim("RoleID", login.RoleID.ToString()),
                 new Claim("RoleCode", login.RoleCode),
                 new Claim("unique_name", login.UserName),

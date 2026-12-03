@@ -24,7 +24,7 @@ namespace Infrastructure.Services.Security
 
         public Guid GetEmployeeId() => Guid.TryParse(User?.FindFirst("EmployeeID")?.Value, out var value) ? value : Guid.Empty;
 
-        public int GetCompanyId() => int.TryParse(User?.FindFirst("CompanyID")?.Value, out var value) ? value : 0;
+        public int GetTenantId() => int.TryParse(User?.FindFirst("TenantID")?.Value, out var value) ? value : 0;
 
         public int? GetBranchId() => int.TryParse(User?.FindFirst("BranchID")?.Value, out var value) ? value : null;
         public int? GetZoneId() => int.TryParse(User?.FindFirst("ZoneID")?.Value, out var value) ? value : null;
@@ -39,15 +39,15 @@ namespace Infrastructure.Services.Security
             return User?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
         }
 
-        public int GetAllowedCompanyId(int requestedCompanyId)
+        public int GetAllowedTenantId(int requestedTenantId)
         {
             var loginUserRole = GetRoleId();
 
-            if (loginUserRole == (int)LoginType.SuperAdmin) return requestedCompanyId;
-            var loginCompanyId = GetCompanyId();
-            if (loginCompanyId <= 0) throw new AppException("Company not found for user.");
-            if (loginCompanyId != requestedCompanyId) throw new AppException("You are not authorized to access this.", StatusCodes.Status403Forbidden);
-            return loginCompanyId;
+            if (loginUserRole == (int)LoginType.SuperAdmin) return requestedTenantId;
+            var loginTenantId = GetTenantId();
+            if (loginTenantId <= 0) throw new AppException("Tenant not found for user.");
+            if (loginTenantId != requestedTenantId) throw new AppException("You are not authorized to access this.", StatusCodes.Status403Forbidden);
+            return loginTenantId;
         }
     }
 }

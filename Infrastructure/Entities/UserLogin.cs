@@ -17,8 +17,6 @@ public partial class UserLogin
 
     public string? PasswordHash { get; set; }
 
-    public string? PasswordSalt { get; set; }
-
     public bool IsTwoFactorAuth { get; set; }
 
     public byte[]? Otp { get; set; }

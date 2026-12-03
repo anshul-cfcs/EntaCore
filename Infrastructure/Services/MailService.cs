@@ -33,7 +33,7 @@ namespace Infrastructure.Services
 
             try
             {
-                var smtpConfig = await GetSmtpConfigAsync(mailConfigModel.CompanyId);
+                var smtpConfig = await GetSmtpConfigAsync(mailConfigModel.TenantId);
 
                 using var mail = new MailMessage
                 {
@@ -111,10 +111,10 @@ namespace Infrastructure.Services
             }
         }
 
-        private async Task<SmtpConfigModel> GetSmtpConfigAsync(long CompanyId)
+        private async Task<SmtpConfigModel> GetSmtpConfigAsync(long TenantId)
         {
 
-            var config = await _context.MailConfigurationMasters.AsNoTracking().Where(x => x.IsActive && !x.IsDeleted && x.CompanyId == CompanyId)
+            var config = await _context.MailConfigurationMasters.AsNoTracking().Where(x => x.IsActive && !x.IsDeleted && x.TenantId == TenantId)
                 .Select(x => new SmtpConfigModel
                 {
                     From = x.FromMailId,
@@ -143,13 +143,13 @@ namespace Infrastructure.Services
 
         private async Task<Guid?> TryCreateCommunicationLogAsync(MailConfigModel mailConfigModel, MailRecipientSummary recipientSummary)
         {
-            if (mailConfigModel.CompanyId <= 0) return null;
+            if (mailConfigModel.TenantId <= 0) return null;
 
             try
             {
                 return await _communicationLogService.CreateAsync(new CommunicationLogRequest
                 {
-                    CompanyId = Convert.ToInt32(mailConfigModel.CompanyId),
+                    TenantId = Convert.ToInt32(mailConfigModel.TenantId),
                     CommunicationTypeId = CommunicationType.Email,
                     UserId = mailConfigModel.UserId,
                     Recipient = recipientSummary.To,

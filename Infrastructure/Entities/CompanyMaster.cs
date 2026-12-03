@@ -7,17 +7,13 @@ public partial class CompanyMaster
 {
     public int CompanyId { get; set; }
 
-    public string CompanyCode { get; set; } = null!;
+    public int TenantId { get; set; }
 
     public string CompanyName { get; set; } = null!;
-
-    public string? LegalName { get; set; }
 
     public string? CompanyLogo { get; set; }
 
     public string? SubTitle { get; set; }
-
-    public string? RegistrationNo { get; set; }
 
     public string? Gstno { get; set; }
 
@@ -33,63 +29,15 @@ public partial class CompanyMaster
 
     public int? CountryId { get; set; }
 
-    public string? Phone { get; set; }
-
     public string? Mobile { get; set; }
 
     public string? MailId { get; set; }
-
-    public string? WebsiteUrl { get; set; }
-
-    public string? PrimaryContactName { get; set; }
-
-    public string? PrimaryContactPhone { get; set; }
-
-    public string? PrimaryContactEmail { get; set; }
-
-    public int? TimeZoneId { get; set; }
-
-    public int? BaseUtcOffsetSec { get; set; }
-
-    public int? CurrencyId { get; set; }
-
-    public int? SubscriptionPlanId { get; set; }
-
-    public DateTime? SubscriptionStartDate { get; set; }
-
-    public DateTime? SubscriptionEndDate { get; set; }
-
-    public int GracePeriodDays { get; set; }
-
-    public int? MaxBranches { get; set; }
-
-    public int? MaxUsers { get; set; }
-
-    public bool IsTrial { get; set; }
-
-    public string CompanyStatus { get; set; } = null!;
 
     public bool IsActive { get; set; }
 
     public bool IsDeleted { get; set; }
 
-    public bool IsHidden { get; set; }
-
-    public DateTime? CompanyValidFrom { get; set; }
-
-    public DateTime? CompanyValidUpto { get; set; }
-
     public byte FinancialYearStartMonth { get; set; }
-
-    public bool IsDms { get; set; }
-
-    public bool IsCase { get; set; }
-
-    public bool IsCompliance { get; set; }
-
-    public bool IsTrading { get; set; }
-
-    public bool IsBulkMail { get; set; }
 
     public DateTime CreatedAt { get; set; }
 
@@ -98,10 +46,4 @@ public partial class CompanyMaster
     public DateTime? UpdatedAt { get; set; }
 
     public long? UpdatedBy { get; set; }
-
-    public virtual ICollection<EmployeeMaster> EmployeeMasters { get; set; } = new List<EmployeeMaster>();
-
-    public virtual ICollection<LoginLogMaster> LoginLogMasters { get; set; } = new List<LoginLogMaster>();
-
-    public virtual ICollection<MailConfigurationMaster> MailConfigurationMasters { get; set; } = new List<MailConfigurationMaster>();
 }

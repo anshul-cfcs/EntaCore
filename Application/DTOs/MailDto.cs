@@ -10,7 +10,7 @@ namespace Application.DTOs
     }
     public class MailConfigModel
     {
-        public long CompanyId { get; set; }
+        public long TenantId { get; set; }
         public long? UserId { get; set; }
         public string? To { get; set; }
         public string? CC { get; set; }

@@ -7,8 +7,6 @@ public partial class ErrorLogMaster
 {
     public long ErrorLogId { get; set; }
 
-    public int? CompanyId { get; set; }
-
     public long? UserLoginId { get; set; }
 
     public Guid? EmployeeId { get; set; }
@@ -54,4 +52,8 @@ public partial class ErrorLogMaster
     public DateTime? UpdatedAt { get; set; }
 
     public long? UpdatedBy { get; set; }
+
+    public int? TenantId { get; set; }
+
+    public virtual TenantMaster? Tenant { get; set; }
 }

@@ -61,7 +61,7 @@ namespace EntaCoreAPI.Middlewares
             ClaimsPrincipal principal;
             long userLoginId;
             string? employeeIdValue;
-            string? companyIdValue;
+            string? TenantIdValue;
             string? branchIdValue;
             string? roleIdValue;
             string? roleCodeValue;
@@ -98,7 +98,7 @@ namespace EntaCoreAPI.Middlewares
                 var userLoginIdValue = principal.FindFirst("UserLoginID")?.Value ?? principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
 
                 employeeIdValue = principal.FindFirst("EmployeeID")?.Value;
-                companyIdValue = principal.FindFirst("CompanyID")?.Value;
+                TenantIdValue = principal.FindFirst("TenantID")?.Value;
                 branchIdValue = principal.FindFirst("BranchID")?.Value;
                 roleIdValue = principal.FindFirst("RoleID")?.Value;
                 roleCodeValue = principal.FindFirst("RoleCode")?.Value;
@@ -153,7 +153,7 @@ namespace EntaCoreAPI.Middlewares
 
             context.Items["UserLoginID"] = userLoginId;
             context.Items["EmployeeID"] = employeeIdValue;
-            context.Items["CompanyID"] = companyIdValue;
+            context.Items["TenantID"] = TenantIdValue;
             context.Items["BranchID"] = branchIdValue;
             context.Items["RoleID"] = roleIdValue;
             context.Items["RoleCode"] = roleCodeValue;

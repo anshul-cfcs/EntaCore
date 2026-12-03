@@ -3,18 +3,18 @@ using Domain.CommonModels;
 
 namespace Application.Interfaces
 {
-    public interface ISuperAdminCompanyService
+    public interface ISuperAdminTenantService
     {
-        //------------------------ Company ---------------------------- 
-        Task<PagingMeta> GetCompanyListAsync(CompanyFilters filter);
-        Task<ResponseJson> GetCompanyDetailAsync(int companyId);
-        Task<ResponseJson> CreateCompanyAsync(CompanyInsUpdtRequest request);
-        Task<ResponseJson> UpdateCompanyAsync(CompanyInsUpdtRequest request);
+        //------------------------ Tenant ---------------------------- 
+        Task<PagingMeta> GetTenantListAsync(TenantFilters filter);
+        Task<ResponseJson> GetTenantDetailAsync(int TenantId);
+        Task<ResponseJson> CreateTenantAsync(TenantInsUpdtRequest request);
+        Task<ResponseJson> UpdateTenantAsync(TenantInsUpdtRequest request);
 
-        //------------------------ Company Admin ---------------------------- 
+        //------------------------ Tenant Admin ---------------------------- 
         Task<ResponseJson> AdminInsUpdtAsync(AdminInsUpdtRequestDto request);
         Task<PagingMeta> AdminListAsync(AdminListFilterDto filter);
-        Task<ResponseJson> AdminDetailAsync(int companyID);
+        Task<ResponseJson> AdminDetailAsync(int TenantID);
 
         //------------------------ Mail Config ----------------------------
         Task<ResponseJson> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request);

@@ -15,13 +15,13 @@ namespace Application.DTOs
         public bool SortDirection { get; set; } = false;
         public string SearchString { get; set; } = "";
         public int Active { get; set; } = 2;
-        public int CompanyId { get; set; }
+        public int TenantId { get; set; }
     }
     public class AdminListDto
     {
         public Guid EmployeeId { get; set; }
         public long UserLoginId { get; set; }
-        public int CompanyId { get; set; }
+        public int TenantId { get; set; }
         public string FullName { get; set; } = string.Empty;
         public string EmailId { get; set; } = string.Empty;
         public string UserName { get; set; } = string.Empty;
@@ -36,7 +36,7 @@ namespace Application.DTOs
     public class AdminInsUpdtRequestDto
     {
         public Guid EmployeeId { get; set; }
-        public int CompanyId { get; set; }
+        public int TenantId { get; set; }
         public int UserID { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string? MiddleName { get; set; }
@@ -54,7 +54,7 @@ namespace Application.DTOs
         public string EmailId { get; set; } = string.Empty;
         public string? PhoneNo { get; set; }
 
-        public string? Designation { get; set; } = "Company Admin";
+        public string? Designation { get; set; } = "Tenant Admin";
 
         public string UserName { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;

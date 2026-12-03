@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Domain.CommonModels
 {
-    public class CompanyFolderNames
+    public class TenantFolderNames
     {
         public const string Logo = "Logo";
         public const string Employee = "Employee";

@@ -13,13 +13,13 @@ using System.Text.Json.Nodes;
 
 namespace Application.Services
 {
-    public class SuperAdminCompanyService : ISuperAdminCompanyService
+    public class SuperAdminTenantService : ISuperAdminTenantService
     {
-        private readonly ISuperAdminCompanyDbService _dbService;
+        private readonly ISuperAdminTenantDbService _dbService;
         private readonly ICurrentUserService _currentUserService;
         private readonly IAuthenticateDbService _authenticateDbService;
         private readonly IAccountMailService _accountMailService;
-        public SuperAdminCompanyService(ISuperAdminCompanyDbService dbService, ICurrentUserService currentUserService, IAuthenticateDbService authenticateDbService, IAccountMailService accountMailService)
+        public SuperAdminTenantService(ISuperAdminTenantDbService dbService, ICurrentUserService currentUserService, IAuthenticateDbService authenticateDbService, IAccountMailService accountMailService)
         {
             _dbService = dbService;
             _currentUserService = currentUserService;
@@ -27,28 +27,28 @@ namespace Application.Services
             _accountMailService = accountMailService;
         }
 
-        //-------------------------------------------- Company ------------------------------------------------ 
-        public async Task<PagingMeta> GetCompanyListAsync(CompanyFilters filter)
+        //-------------------------------------------- Tenant ------------------------------------------------ 
+        public async Task<PagingMeta> GetTenantListAsync(TenantFilters filter)
         {
             filter.PageNo = Math.Max(filter.PageNo, 1);
             filter.PageSize = filter.PageSize > 0 ? filter.PageSize : 10;
 
             if (filter.Active is not (0 or 1 or 2)) throw new AppException("Invalid active filter.");
 
-            var result = await _dbService.GetCompanyListAsync(filter);
+            var result = await _dbService.GetTenantListAsync(filter);
 
             return new PagingMeta(new Meta(1, result.Items.Count > 0 ? "Success" : "Data Not Found"), new data(filter.PageNo, result.TotalCount, result.NextPageAvailable, result.Items));
         }
-        public async Task<ResponseJson> GetCompanyDetailAsync(int companyID)
+        public async Task<ResponseJson> GetTenantDetailAsync(int TenantID)
         {
-            if (companyID <= 0) throw new AppException("Invalid CompanyID.");
+            if (TenantID <= 0) throw new AppException("Invalid TenantID.");
 
-            var result = await _dbService.GetCompanyDetailAsync(companyID);
+            var result = await _dbService.GetTenantDetailAsync(TenantID);
 
-            if (result == null) throw new AppException("Company not found.");
+            if (result == null) throw new AppException("Tenant not found.");
             return new ResponseJson(new Meta(1, "Success"), result);
         }
-        public async Task<ResponseJson> CreateCompanyAsync(CompanyInsUpdtRequest request)
+        public async Task<ResponseJson> CreateTenantAsync(TenantInsUpdtRequest request)
         {
             ValidateCommon(request);
             ValidateCreate(request);
@@ -56,38 +56,38 @@ namespace Application.Services
             var createdByUserLoginId = _currentUserService.GetUserLoginId();
             if (createdByUserLoginId <= 0) throw new AppException("Invalid login user.");
 
-            var companyId = await _dbService.CreateCompanyAsync(request, createdByUserLoginId);
+            var TenantId = await _dbService.CreateTenantAsync(request, createdByUserLoginId);
 
-            return new ResponseJson(new Meta(1, "Company created successfully"), new { CompanyID = companyId });
+            return new ResponseJson(new Meta(1, "Tenant created successfully"), new { TenantID = TenantId });
         }
-        public async Task<ResponseJson> UpdateCompanyAsync(CompanyInsUpdtRequest request)
+        public async Task<ResponseJson> UpdateTenantAsync(TenantInsUpdtRequest request)
         {
             ValidateCommon(request);
 
             var updatedByUserLoginId = _currentUserService.GetUserLoginId();
             if (updatedByUserLoginId <= 0) throw new AppException("Invalid login user.");
 
-            var companyId = await _dbService.UpdateCompanyAsync(request, updatedByUserLoginId);
+            var TenantId = await _dbService.UpdateTenantAsync(request, updatedByUserLoginId);
 
-            return new ResponseJson(new Meta(1, "Company Updated successfully"), new { CompanyID = companyId });
+            return new ResponseJson(new Meta(1, "Tenant Updated successfully"), new { TenantID = TenantId });
         }
-        private static void ValidateCommon(CompanyInsUpdtRequest request)
+        private static void ValidateCommon(TenantInsUpdtRequest request)
         {
             if (request == null) throw new AppException("Request cannot be null.");
 
-            if (request.Company == null) throw new AppException("Company information is required.");
+            if (request.Tenant == null) throw new AppException("Tenant information is required.");
 
-            if (string.IsNullOrWhiteSpace(request.Company.CompanyName)) throw new AppException("Company name is required.");
+            if (string.IsNullOrWhiteSpace(request.Tenant.TenantName)) throw new AppException("Tenant name is required.");
 
-            if (!string.IsNullOrWhiteSpace(request.Company.MailId) && !request.Company.MailId.Contains("@")) throw new AppException("Invalid company email.");
+            if (!string.IsNullOrWhiteSpace(request.Tenant.MailId) && !request.Tenant.MailId.Contains("@")) throw new AppException("Invalid Tenant email.");
 
-            if (request.Company.FinancialYearStartMonth is < 1 or > 12)
+            if (request.Tenant.FinancialYearStartMonth is < 1 or > 12)
                 throw new AppException("Financial year start month must be between 1 and 12.");
 
-            if (request.Company.CompanyValidFrom.HasValue &&
-                request.Company.CompanyValidUpto.HasValue &&
-                request.Company.CompanyValidUpto.Value < request.Company.CompanyValidFrom.Value)
-                throw new AppException("Company valid upto date must be greater than or equal to valid from date.");
+            if (request.Tenant.TenantValidFrom.HasValue &&
+                request.Tenant.TenantValidUpto.HasValue &&
+                request.Tenant.TenantValidUpto.Value < request.Tenant.TenantValidFrom.Value)
+                throw new AppException("Tenant valid upto date must be greater than or equal to valid from date.");
 
             if (request.Subscription != null)
             {
@@ -96,12 +96,12 @@ namespace Application.Services
                 if (request.Subscription.SubscriptionStartDate == default) throw new AppException("Subscription start date is required.");
             }
         }
-        private static void ValidateCreate(CompanyInsUpdtRequest request)
+        private static void ValidateCreate(TenantInsUpdtRequest request)
         {
             if (request.Subscription == null) throw new AppException("Subscription information is required.");
         }
 
-        //-------------------------------------------- Company Admin ------------------------------------------- 
+        //-------------------------------------------- Tenant Admin ------------------------------------------- 
         public async Task<ResponseJson> AdminInsUpdtAsync(AdminInsUpdtRequestDto request)
         {
             ValidateAdminInsUpdt(request);
@@ -135,7 +135,7 @@ namespace Application.Services
 
             if (filter.Active is not (0 or 1 or 2)) throw new AppException("Invalid active filter.");
 
-            var result = filter.CompanyId <= 0 ? new PagedResult<AdminListDto>() : await _dbService.GetAdminListAsync(filter);
+            var result = await _dbService.GetAdminListAsync(filter);
 
             var arr = new JsonArray();
             foreach (var item in result.Items)
@@ -160,7 +160,7 @@ namespace Application.Services
         private static void ValidateAdminInsUpdt(AdminInsUpdtRequestDto request)
         {
             if (request == null) throw new AppException("Request cannot be null.");
-            if (request.CompanyId <= 0) throw new AppException("Invalid company id.");
+            if (request.TenantId <= 0) throw new AppException("Invalid Tenant id.");
             if (string.IsNullOrWhiteSpace(request.FirstName)) throw new AppException("First name is required.");
             if (string.IsNullOrWhiteSpace(request.EmailId)) throw new AppException("Email id is required.");
             if (!request.EmailId.Contains("@")) throw new AppException("Invalid email id.");
@@ -193,7 +193,7 @@ namespace Application.Services
             if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin)
                 throw new AppException("You are not authorized to access this.", 403);
 
-            var result = await _dbService.GetMailConfigListAsync(request.CompanyId);
+            var result = await _dbService.GetMailConfigListAsync(request.TenantId);
 
             return new ResponseJson(new Meta(1, result.Any() ? "Success" : "Data Not Found"), result);
         }
@@ -212,7 +212,7 @@ namespace Application.Services
         }
         private static void ValidateMailConfig(MailConfigInsUpdRequest request)
         {
-            if (request.CompanyId <= 0) throw new AppException("Invalid company id.");
+            if (request.TenantId <= 0) throw new AppException("Invalid Tenant id.");
             if (string.IsNullOrWhiteSpace(request.SenderMailId)) throw new AppException("Sender mail id is required.");
             if (!request.SenderMailId.Contains("@")) throw new AppException("Invalid sender mail id.");
             if (string.IsNullOrWhiteSpace(request.SenderPasswordHash)) throw new AppException("Sender password is required.");

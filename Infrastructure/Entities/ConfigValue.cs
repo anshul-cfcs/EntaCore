@@ -27,5 +27,5 @@ public partial class ConfigValue
 
     public Guid? UpdatedBy { get; set; }
 
-    public int? CompanyId { get; set; }
+    public int? TenantId { get; set; }
 }

@@ -8,9 +8,9 @@ namespace Infrastructure.Helpers
     {
         public static class SuperAdmin
         {
-            public const string GetCompanyList = "dbo.CompanyList";
-            public const string GetCompanyDetail = "dbo.CompanyDetail";
-            public const string CompanyInsUpdt = "dbo.CompanyInsUpdt";
+            public const string GetTenantList = "dbo.TenantList";
+            public const string GetTenantDetail = "dbo.TenantDetail";
+            public const string TenantInsUpdt = "dbo.TenantInsUpdt";
 
             public const string AdminList = "dbo.AdminList";
             public const string AdminInsUpdt = "dbo.AdminInsUpdt";

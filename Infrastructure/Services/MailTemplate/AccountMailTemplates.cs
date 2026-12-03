@@ -41,11 +41,11 @@ namespace Infrastructure.Services.MailTemplate
             return sb.ToString();
         }
 
-        public static string BuildCompanyAdminPasswordBody(string fullName, string userName, string password)
+        public static string BuildTenantAdminPasswordBody(string fullName, string userName, string password)
         {
             var sb = new StringBuilder();
             sb.AppendLine("<div style='font-family:verdana; font-size:12px;'>Dear " + fullName + "</div>");
-            sb.AppendLine("<br /><br />Your company admin account has been created.");
+            sb.AppendLine("<br /><br />Your Tenant admin account has been created.");
             sb.AppendLine("<br /><br /><strong>Username:</strong> " + userName);
             sb.AppendLine("<br /><strong>Password:</strong> " + password);
             sb.AppendLine("<br /><br />Please change your password after first login.");

@@ -72,8 +72,8 @@ namespace EntaCoreAPI.Extensions
         private static void AddCoreServices(IServiceCollection services)
         {
             services.AddScoped<IStoredProcedureExecutor, StoredProcedureExecutor>();
-            services.AddScoped<ISuperAdminCompanyService, SuperAdminCompanyService>();
-            services.AddScoped<ISuperAdminCompanyDbService, SuperAdminCompanyDbService>();
+            services.AddScoped<ISuperAdminTenantService, SuperAdminTenantService>();
+            services.AddScoped<ISuperAdminTenantDbService, SuperAdminTenantDbService>();
             services.AddScoped<IDapperConnectionFactory, DapperConnectionFactory>();
             services.AddScoped<IAuthenticateDbService, AuthenticateDbService>();
             services.AddScoped<IAccountService, AccountService>();
@@ -83,7 +83,7 @@ namespace EntaCoreAPI.Extensions
             services.AddScoped<IMailService, MailService>();
             services.AddScoped<ICommunicationLogService, CommunicationLogService>();
             services.AddScoped<ICurrentUserService, CurrentUserService>();
-            services.AddScoped<ICompanyFolderService, CompanyFolderService>();
+            services.AddScoped<ITenantFolderService, TenantFolderService>();
             services.AddScoped<IFileStorageService, FileStorageService>();
         }
         private static void AddDatabase(IServiceCollection services, IConfiguration configuration)

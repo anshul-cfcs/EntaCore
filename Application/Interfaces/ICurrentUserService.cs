@@ -8,13 +8,13 @@ namespace Application.Interfaces
     {
         long GetUserLoginId();
         Guid GetEmployeeId();
-        int GetCompanyId();
+        int GetTenantId();
         int? GetBranchId();
         int? GetZoneId();
         int GetRoleId();
         string? GetRoleCode();
         string? GetUserName();
         string? GetAuthCode();
-        int GetAllowedCompanyId(int requestedCompanyId);
+        int GetAllowedTenantId(int requestedTenantId);
     }
 }

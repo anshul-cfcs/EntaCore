@@ -17,8 +17,6 @@ public partial class EmployeeMaster
 
     public string? FullName { get; set; }
 
-    public int? CompanyId { get; set; }
-
     public int? DepartmentId { get; set; }
 
     public int? DesignationId { get; set; }
@@ -75,7 +73,7 @@ public partial class EmployeeMaster
 
     public bool? IsDeleted { get; set; }
 
-    public virtual CompanyMaster? Company { get; set; }
+    public int? TenantId { get; set; }
 
     public virtual ICollection<EmployeeMaster> InverseManager { get; set; } = new List<EmployeeMaster>();
 
@@ -86,6 +84,8 @@ public partial class EmployeeMaster
     public virtual EmployeeMaster? Manager { get; set; }
 
     public virtual EmployeeMaster? SuperManager { get; set; }
+
+    public virtual TenantMaster? Tenant { get; set; }
 
     public virtual UserLogin? UserLogin { get; set; }
 }

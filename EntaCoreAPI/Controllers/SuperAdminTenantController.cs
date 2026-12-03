@@ -9,22 +9,22 @@ namespace EntaCoreAPI.Controllers
 {
     [ApiController]
     [Authorize]
-    [Route("api/super-admin/company")]
-    public class SuperAdminCompanyController : Controller
+    [Route("api/super-admin/")]
+    public class SuperAdminTenantController : Controller
     {
-        private readonly ISuperAdminCompanyService _service;
+        private readonly ISuperAdminTenantService _service;
 
-        public SuperAdminCompanyController(ISuperAdminCompanyService service)
+        public SuperAdminTenantController(ISuperAdminTenantService service)
         {
             _service = service;
         }
-        //======================================= Company =============================================
-        [HttpPost("CompanyList")]
-        public async Task<IActionResult> GetCompanyList([FromHeader] string Authorization, [FromBody] CompanyFilters filter)
+        //======================================= Tenant =============================================
+        [HttpPost("TenantList")]
+        public async Task<IActionResult> GetTenantList([FromHeader] string Authorization, [FromBody] TenantFilters filter)
         {
             try
             {
-                var result = await _service.GetCompanyListAsync(filter);
+                var result = await _service.GetTenantListAsync(filter);
                 return Ok(result);
             }
             catch (AppException ex)
@@ -34,12 +34,12 @@ namespace EntaCoreAPI.Controllers
             
         }
 
-        [HttpPost("CompanyInsUpdt")]
-        public async Task<IActionResult> CompanyInsUpdt([FromHeader] string Authorization, [FromBody] CompanyInsUpdtRequest request)
+        [HttpPost("TenantInsUpdt")]
+        public async Task<IActionResult> TenantInsUpdt([FromHeader] string Authorization, [FromBody] TenantInsUpdtRequest request)
         {
             try
             {
-                var result = request.CompanyID == 0 ? await _service.CreateCompanyAsync(request) : await _service.UpdateCompanyAsync(request);
+                var result = request.TenantID == 0 ? await _service.CreateTenantAsync(request) : await _service.UpdateTenantAsync(request);
                 return Ok(result);
             }
             catch (AppException ex)
@@ -48,12 +48,12 @@ namespace EntaCoreAPI.Controllers
             }
         }
 
-        [HttpGet("CompanyDetail/{companyId:int}")]
-        public async Task<IActionResult> GetCompanyDetail(int companyId)
+        [HttpGet("TenantDetail/{TenantId:int}")]
+        public async Task<IActionResult> GetTenantDetail(int TenantId)
         {
             try
             {
-                var result = await _service.GetCompanyDetailAsync(companyId);
+                var result = await _service.GetTenantDetailAsync(TenantId);
                 return Ok(result);
             }
             catch (AppException ex)
@@ -63,7 +63,7 @@ namespace EntaCoreAPI.Controllers
 
         }
 
-        //======================================= Company Admin =============================================
+        //======================================= Tenant Admin =============================================
         [HttpPost("AdminList")]
         public async Task<IActionResult> GetAdminList([FromBody] AdminListFilterDto filter)
         {
@@ -106,7 +106,7 @@ namespace EntaCoreAPI.Controllers
             }
         }
 
-        //======================================= Company Mail Configuration =============================================
+        //======================================= Tenant Mail Configuration =============================================
         [HttpPost("MailConfigList")]
         public async Task<IActionResult> MailConfigurationList([FromBody] MailConfigListRequest filter)
         {

@@ -7,7 +7,7 @@ namespace Domain.Enums
     public enum LoginType
     {
         SuperAdmin = 1,
-        CompanyAdmin = 2,
+        TenantAdmin = 2,
         TeamLead = 3,
         RM = 4,
         Resource = 5

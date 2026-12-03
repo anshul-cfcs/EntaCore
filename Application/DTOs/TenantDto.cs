@@ -5,17 +5,17 @@ using System.Text;
 
 namespace Application.DTOs
 {
-    public class CompanyDto
+    public class TenantDto
     {
     }
-    public class CompanyDetailDto
+    public class TenantDetailDto
     {
-        public int CompanyId { get; set; }
+        public int TenantId { get; set; }
 
-        public string CompanyCode { get; set; } = string.Empty;
-        public string CompanyName { get; set; } = string.Empty;
+        public string TenantCode { get; set; } = string.Empty;
+        public string TenantName { get; set; } = string.Empty;
         public string? LegalName { get; set; }
-        public string? CompanyLogo { get; set; }
+        public string? TenantLogo { get; set; }
         public string? SubTitle { get; set; }
 
         public string? RegistrationNo { get; set; }
@@ -52,10 +52,10 @@ namespace Application.DTOs
         public int? MaxBranches { get; set; }
         public int? MaxUsers { get; set; }
         public bool IsTrial { get; set; }
-        public DateTime? CompanyValidFrom { get; set; }
-        public DateTime? CompanyValidUpto { get; set; }
+        public DateTime? TenantValidFrom { get; set; }
+        public DateTime? TenantValidUpto { get; set; }
         public bool IsActive { get; set; }
-        public string CompanyStatus { get; set; } = string.Empty;
+        public string TenantStatus { get; set; } = string.Empty;
         public string? StatusName { get; set; }
         public long? CreatedBy { get; set; }
         public string? CreatedByName { get; set; }
@@ -65,7 +65,7 @@ namespace Application.DTOs
         public DateTime? UpdatedAt { get; set; }
 
     }
-    public class CompanyFilters
+    public class TenantFilters
     {
         [Required(ErrorMessage = "Page Index is Required")]
         public int PageNo { get; set; } = 1;
@@ -81,19 +81,19 @@ namespace Application.DTOs
         // 2 = All, 1 = Active, 0 = Inactive
         public int Active { get; set; } = 2;
     }
-    public class CompanyInsUpdtRequest
+    public class TenantInsUpdtRequest
     {
-        public int? CompanyID { get; set; }
+        public int? TenantID { get; set; }
 
-        public CompanyInfoDto Company { get; set; } = new();
+        public TenantInfoDto Tenant { get; set; } = new();
         public SubscriptionInfoDto? Subscription { get; set; }
     }
-    public class CompanyListDto
+    public class TenantListDto
     {
-        public int CompanyId { get; set; }
-        public string CompanyCode { get; set; } = string.Empty;
-        public string CompanyName { get; set; } = string.Empty;
-        public string? CompanyLogo { get; set; }
+        public int TenantId { get; set; }
+        public string TenantCode { get; set; } = string.Empty;
+        public string TenantName { get; set; } = string.Empty;
+        public string? TenantLogo { get; set; }
         public string? MailId { get; set; }
         public string? Mobile { get; set; }
         public string? CityName { get; set; }
@@ -110,23 +110,23 @@ namespace Application.DTOs
         public int? MaxUsers { get; set; }
 
         public bool IsTrial { get; set; }
-        public DateTime? CompanyValidFrom { get; set; }
-        public DateTime? CompanyValidUpto { get; set; }
-        public string CompanyStatus { get; set; } = string.Empty;
+        public DateTime? TenantValidFrom { get; set; }
+        public DateTime? TenantValidUpto { get; set; }
+        public string TenantStatus { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public long? CreatedBy { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public long? UpdatedBy { get; set; }
         public bool IsActive { get; set; }
     }
-    public class CompanyInfoDto
+    public class TenantInfoDto
     {
-        public string CompanyName { get; set; } = string.Empty;
+        public string TenantName { get; set; } = string.Empty;
         public string? LegalName { get; set; }
-        public string? CompanyLogo { get; set; }
+        public string? TenantLogo { get; set; }
         public string? SubTitle { get; set; }
 
-        public string? CompanyCode { get; set; }
+        public string? TenantCode { get; set; }
 
         public string? RegistrationNo { get; set; }
         public string? Gstno { get; set; }
@@ -153,10 +153,10 @@ namespace Application.DTOs
         public int? CurrencyId { get; set; }
 
         public bool IsTrial { get; set; }
-        public string CompanyStatus { get; set; } = "ACTIVE";
+        public string TenantStatus { get; set; } = "ACTIVE";
 
-        public DateTime? CompanyValidFrom { get; set; }
-        public DateTime? CompanyValidUpto { get; set; }
+        public DateTime? TenantValidFrom { get; set; }
+        public DateTime? TenantValidUpto { get; set; }
 
         public int GracePeriodDays { get; set; }
         public int? MaxBranches { get; set; }

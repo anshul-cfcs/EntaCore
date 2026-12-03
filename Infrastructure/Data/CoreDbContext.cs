@@ -18,10 +18,6 @@ public partial class CoreDbContext : DbContext
 
     public virtual DbSet<CareOfTypeMaster> CareOfTypeMasters { get; set; }
 
-    public virtual DbSet<CompanyCodeCounter> CompanyCodeCounters { get; set; }
-
-    public virtual DbSet<CompanyMaster> CompanyMasters { get; set; }
-
     public virtual DbSet<ConfigValue> ConfigValues { get; set; }
 
     public virtual DbSet<CountryMaster> CountryMasters { get; set; }
@@ -41,6 +37,8 @@ public partial class CoreDbContext : DbContext
     public virtual DbSet<RoleMaster> RoleMasters { get; set; }
 
     public virtual DbSet<StateMaster> StateMasters { get; set; }
+
+    public virtual DbSet<TenantMaster> TenantMasters { get; set; }
 
     public virtual DbSet<TimeZoneMaster> TimeZoneMasters { get; set; }
 
@@ -66,115 +64,11 @@ public partial class CoreDbContext : DbContext
                 .IsUnicode(false);
         });
 
-        modelBuilder.Entity<CompanyCodeCounter>(entity =>
-        {
-            entity.HasKey(e => e.Prefix);
-
-            entity.ToTable("CompanyCodeCounter");
-
-            entity.Property(e => e.Prefix)
-                .HasMaxLength(10)
-                .IsUnicode(false);
-            entity.Property(e => e.UpdatedAt)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime");
-        });
-
-        modelBuilder.Entity<CompanyMaster>(entity =>
-        {
-            entity.HasKey(e => e.CompanyId).HasName("PK__CompanyM__2D971C4C5E99A980");
-
-            entity.ToTable("CompanyMaster");
-
-            entity.HasIndex(e => e.CompanyCode, "UQ__CompanyM__11A0134B8EA740D8").IsUnique();
-
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
-            entity.Property(e => e.AddressLine1)
-                .HasMaxLength(200)
-                .IsUnicode(false);
-            entity.Property(e => e.AddressLine2)
-                .HasMaxLength(200)
-                .IsUnicode(false);
-            entity.Property(e => e.CityName)
-                .HasMaxLength(100)
-                .IsUnicode(false);
-            entity.Property(e => e.CompanyCode)
-                .HasMaxLength(20)
-                .IsUnicode(false);
-            entity.Property(e => e.CompanyLogo)
-                .HasMaxLength(500)
-                .IsUnicode(false);
-            entity.Property(e => e.CompanyName)
-                .HasMaxLength(150)
-                .IsUnicode(false);
-            entity.Property(e => e.CompanyStatus)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasDefaultValue("Active", "DF__CompanyMa__Compa__4CA06362");
-            entity.Property(e => e.CompanyValidFrom).HasColumnType("datetime");
-            entity.Property(e => e.CompanyValidUpto).HasColumnType("datetime");
-            entity.Property(e => e.CountryId).HasColumnName("CountryID");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())", "DF__CompanyMa__Creat__5070F446")
-                .HasColumnType("datetime");
-            entity.Property(e => e.CurrencyId).HasColumnName("CurrencyID");
-            entity.Property(e => e.FinancialYearStartMonth).HasDefaultValue((byte)4, "DF_CompanyMaster_FinancialYearStartMonth");
-            entity.Property(e => e.Gstno)
-                .HasMaxLength(50)
-                .IsUnicode(false)
-                .HasColumnName("GSTNo");
-            entity.Property(e => e.IsActive).HasDefaultValue(true, "DF__CompanyMa__IsAct__4D94879B");
-            entity.Property(e => e.IsDms).HasColumnName("IsDMS");
-            entity.Property(e => e.LegalName)
-                .HasMaxLength(200)
-                .IsUnicode(false);
-            entity.Property(e => e.MailId)
-                .HasMaxLength(200)
-                .IsUnicode(false)
-                .HasColumnName("MailID");
-            entity.Property(e => e.Mobile)
-                .HasMaxLength(20)
-                .IsUnicode(false);
-            entity.Property(e => e.Phone)
-                .HasMaxLength(20)
-                .IsUnicode(false);
-            entity.Property(e => e.Pin)
-                .HasMaxLength(10)
-                .IsUnicode(false)
-                .HasColumnName("PIN");
-            entity.Property(e => e.PrimaryContactEmail)
-                .HasMaxLength(200)
-                .IsUnicode(false);
-            entity.Property(e => e.PrimaryContactName)
-                .HasMaxLength(150)
-                .IsUnicode(false);
-            entity.Property(e => e.PrimaryContactPhone)
-                .HasMaxLength(20)
-                .IsUnicode(false);
-            entity.Property(e => e.RegistrationNo)
-                .HasMaxLength(50)
-                .IsUnicode(false);
-            entity.Property(e => e.StateId).HasColumnName("StateID");
-            entity.Property(e => e.SubTitle)
-                .HasMaxLength(150)
-                .IsUnicode(false);
-            entity.Property(e => e.SubscriptionEndDate).HasColumnType("datetime");
-            entity.Property(e => e.SubscriptionPlanId).HasColumnName("SubscriptionPlanID");
-            entity.Property(e => e.SubscriptionStartDate).HasColumnType("datetime");
-            entity.Property(e => e.TimeZoneId).HasColumnName("TimeZoneID");
-            entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
-            entity.Property(e => e.WebsiteUrl)
-                .HasMaxLength(250)
-                .IsUnicode(false)
-                .HasColumnName("WebsiteURL");
-        });
-
         modelBuilder.Entity<ConfigValue>(entity =>
         {
             entity.HasKey(e => e.ConfigValueId).HasName("PK__ConfigVa__FAD9F86757DA6479");
 
             entity.Property(e => e.ConfigValueId).HasColumnName("ConfigValueID");
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.ConfigKey)
                 .HasMaxLength(100)
                 .IsUnicode(false);
@@ -191,6 +85,7 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.KeyValue)
                 .HasMaxLength(200)
                 .IsUnicode(false);
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
         });
 
@@ -201,7 +96,6 @@ public partial class CoreDbContext : DbContext
             entity.ToTable("CountryMaster");
 
             entity.Property(e => e.CountryId).HasColumnName("CountryID");
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CountryCode)
                 .HasMaxLength(20)
                 .IsUnicode(false);
@@ -210,6 +104,7 @@ public partial class CoreDbContext : DbContext
                 .HasDefaultValueSql("(getdate())", "DF__CountryMa__Creat__69C6B1F5")
                 .HasColumnType("datetime");
             entity.Property(e => e.IsActive).HasDefaultValue(true, "DF__CountryMa__IsAct__67DE6983");
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
         });
 
@@ -222,7 +117,6 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.DbconfigurationId)
                 .ValueGeneratedNever()
                 .HasColumnName("DBConfigurationID");
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
@@ -230,17 +124,22 @@ public partial class CoreDbContext : DbContext
                 .HasMaxLength(100)
                 .IsUnicode(false)
                 .HasColumnName("DBName");
-            entity.Property(e => e.PwdHash)
+            entity.Property(e => e.Pwd)
                 .HasMaxLength(100)
                 .IsUnicode(false);
             entity.Property(e => e.ServerName)
                 .HasMaxLength(100)
                 .IsUnicode(false);
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
             entity.Property(e => e.UserId)
                 .HasMaxLength(100)
                 .IsUnicode(false)
                 .HasColumnName("UserID");
+
+            entity.HasOne(d => d.Tenant).WithMany(p => p.DbconfigurationMasters)
+                .HasForeignKey(d => d.TenantId)
+                .HasConstraintName("FK_DBConfigurationMaster_TenantMaster");
         });
 
         modelBuilder.Entity<EmployeeMaster>(entity =>
@@ -265,7 +164,6 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.Comments)
                 .HasMaxLength(1000)
                 .IsUnicode(false);
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())", "DF__EmployeeM__Creat__7A672E12")
                 .HasColumnType("datetime");
@@ -308,14 +206,11 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.SubManagerId).HasColumnName("SubManagerID");
             entity.Property(e => e.SuperManagerId).HasColumnName("SuperManagerID");
             entity.Property(e => e.TeamId).HasColumnName("TeamID");
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.TitleName)
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
-
-            entity.HasOne(d => d.Company).WithMany(p => p.EmployeeMasters)
-                .HasForeignKey(d => d.CompanyId)
-                .HasConstraintName("FK_EmployeeMaster_CompanyMaster");
 
             entity.HasOne(d => d.Manager).WithMany(p => p.InverseManager)
                 .HasForeignKey(d => d.ManagerId)
@@ -324,6 +219,10 @@ public partial class CoreDbContext : DbContext
             entity.HasOne(d => d.SuperManager).WithMany(p => p.InverseSuperManager)
                 .HasForeignKey(d => d.SuperManagerId)
                 .HasConstraintName("FK_EmployeeMaster_SuperManager");
+
+            entity.HasOne(d => d.Tenant).WithMany(p => p.EmployeeMasters)
+                .HasForeignKey(d => d.TenantId)
+                .HasConstraintName("FK_EmployeeMaster_TenantMaster");
         });
 
         modelBuilder.Entity<ErrorLogMaster>(entity =>
@@ -336,7 +235,6 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.ActionName)
                 .HasMaxLength(200)
                 .IsUnicode(false);
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.ControllerName)
                 .HasMaxLength(200)
                 .IsUnicode(false);
@@ -374,6 +272,7 @@ public partial class CoreDbContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.StackTrace).IsUnicode(false);
             entity.Property(e => e.StatusCode).HasDefaultValue(500, "DF_ErrorLogMaster_StatusCode");
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.TraceId)
                 .HasMaxLength(200)
                 .IsUnicode(false);
@@ -382,6 +281,10 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.UserName)
                 .HasMaxLength(200)
                 .IsUnicode(false);
+
+            entity.HasOne(d => d.Tenant).WithMany(p => p.ErrorLogMasters)
+                .HasForeignKey(d => d.TenantId)
+                .HasConstraintName("FK_ErrorLogMaster_TenantMaster");
         });
 
         modelBuilder.Entity<LoginLogMaster>(entity =>
@@ -403,7 +306,6 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.ClientVersion)
                 .HasMaxLength(20)
                 .IsUnicode(false);
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
@@ -421,6 +323,7 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.SessionId)
                 .HasMaxLength(500)
                 .HasColumnName("SessionID");
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UserAgent)
                 .HasMaxLength(500)
                 .IsUnicode(false);
@@ -429,13 +332,13 @@ public partial class CoreDbContext : DbContext
                 .HasMaxLength(200)
                 .IsUnicode(false);
 
-            entity.HasOne(d => d.Company).WithMany(p => p.LoginLogMasters)
-                .HasForeignKey(d => d.CompanyId)
-                .HasConstraintName("FK_LoginLogMaster_CompanyMaster");
-
             entity.HasOne(d => d.Employee).WithMany(p => p.LoginLogMasters)
                 .HasForeignKey(d => d.EmployeeId)
                 .HasConstraintName("FK_LoginLogMaster_EmployeeMaster");
+
+            entity.HasOne(d => d.Tenant).WithMany(p => p.LoginLogMasters)
+                .HasForeignKey(d => d.TenantId)
+                .HasConstraintName("FK_LoginLogMaster_TenantMaster");
 
             entity.HasOne(d => d.UserLogin).WithMany(p => p.LoginLogMasters)
                 .HasForeignKey(d => d.UserLoginId)
@@ -451,7 +354,6 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.MailConfigurationId)
                 .HasDefaultValueSql("(newid())")
                 .HasColumnName("MailConfigurationID");
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.ContactEmail)
                 .HasMaxLength(150)
                 .IsUnicode(false);
@@ -461,10 +363,10 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
-            entity.Property(e => e.DisplayCompanyAddress)
+            entity.Property(e => e.DisplayTenantAddress)
                 .HasMaxLength(500)
                 .IsUnicode(false);
-            entity.Property(e => e.DisplayCompanyName)
+            entity.Property(e => e.DisplayTenantName)
                 .HasMaxLength(200)
                 .IsUnicode(false);
             entity.Property(e => e.FromMailId)
@@ -494,11 +396,12 @@ public partial class CoreDbContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("SMTPServer");
             entity.Property(e => e.SslMode).HasDefaultValue(true);
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
 
-            entity.HasOne(d => d.Company).WithMany(p => p.MailConfigurationMasters)
-                .HasForeignKey(d => d.CompanyId)
-                .HasConstraintName("FK_Mail_Company");
+            entity.HasOne(d => d.Tenant).WithMany(p => p.MailConfigurationMasters)
+                .HasForeignKey(d => d.TenantId)
+                .HasConstraintName("FK_MailConfigurationMaster_TenantMaster");
         });
 
         modelBuilder.Entity<PermissionMaster>(entity =>
@@ -567,7 +470,6 @@ public partial class CoreDbContext : DbContext
             entity.ToTable("StateMaster");
 
             entity.Property(e => e.StateId).HasColumnName("StateID");
-            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CountryId).HasColumnName("CountryID");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())", "DF__StateMast__Creat__6E8B6712")
@@ -580,7 +482,94 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.StateShortCode)
                 .HasMaxLength(20)
                 .IsUnicode(false);
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<TenantMaster>(entity =>
+        {
+            entity.HasKey(e => e.TenantId).HasName("PK__TenantM__2D971C4C5E99A980");
+
+            entity.ToTable("TenantMaster");
+
+            entity.HasIndex(e => e.TenantCode, "UQ__TenantM__11A0134B8EA740D8").IsUnique();
+
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
+            entity.Property(e => e.AddressLine1)
+                .HasMaxLength(200)
+                .IsUnicode(false);
+            entity.Property(e => e.AddressLine2)
+                .HasMaxLength(200)
+                .IsUnicode(false);
+            entity.Property(e => e.CityName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.CountryId).HasColumnName("CountryID");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("(getdate())", "DF__TenantMa__Creat__5070F446")
+                .HasColumnType("datetime");
+            entity.Property(e => e.CurrencyId).HasColumnName("CurrencyID");
+            entity.Property(e => e.FinancialYearStartMonth).HasDefaultValue((byte)4, "DF_TenantMaster_FinancialYearStartMonth");
+            entity.Property(e => e.Gstno)
+                .HasMaxLength(50)
+                .IsUnicode(false)
+                .HasColumnName("GSTNo");
+            entity.Property(e => e.IsActive).HasDefaultValue(true, "DF__TenantMa__IsAct__4D94879B");
+            entity.Property(e => e.IsDms).HasColumnName("IsDMS");
+            entity.Property(e => e.LegalName)
+                .HasMaxLength(200)
+                .IsUnicode(false);
+            entity.Property(e => e.MailId)
+                .HasMaxLength(200)
+                .IsUnicode(false)
+                .HasColumnName("MailID");
+            entity.Property(e => e.Mobile)
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.Phone)
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.Pin)
+                .HasMaxLength(10)
+                .IsUnicode(false)
+                .HasColumnName("PIN");
+            entity.Property(e => e.PrimaryContactEmail)
+                .HasMaxLength(200)
+                .IsUnicode(false);
+            entity.Property(e => e.PrimaryContactName)
+                .HasMaxLength(150)
+                .IsUnicode(false);
+            entity.Property(e => e.PrimaryContactPhone)
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.RegistrationNo)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.StateId).HasColumnName("StateID");
+            entity.Property(e => e.SubTitle)
+                .HasMaxLength(150)
+                .IsUnicode(false);
+            entity.Property(e => e.TenantCode)
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.TenantLogo)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.TenantName)
+                .HasMaxLength(150)
+                .IsUnicode(false);
+            entity.Property(e => e.TenantStatus)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasDefaultValue("Active", "DF__TenantMa__Compa__4CA06362");
+            entity.Property(e => e.TenantValidFrom).HasColumnType("datetime");
+            entity.Property(e => e.TenantValidUpto).HasColumnType("datetime");
+            entity.Property(e => e.TimeZoneId).HasColumnName("TimeZoneID");
+            entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
+            entity.Property(e => e.WebsiteUrl)
+                .HasMaxLength(250)
+                .IsUnicode(false)
+                .HasColumnName("WebsiteURL");
         });
 
         modelBuilder.Entity<TimeZoneMaster>(entity =>
@@ -650,9 +639,6 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.PasswordHash)
                 .HasMaxLength(1000)
                 .IsUnicode(false);
-            entity.Property(e => e.PasswordSalt)
-                .HasMaxLength(500)
-                .IsUnicode(false);
             entity.Property(e => e.RoleId).HasColumnName("RoleID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
             entity.Property(e => e.UserName)
@@ -682,7 +668,7 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.PasswordHash).HasMaxLength(1000);
             entity.Property(e => e.UserLoginId).HasColumnName("UserLoginID");
         });
-        modelBuilder.HasSequence<int>("CompanyCodeSequence")
+        modelBuilder.HasSequence<int>("TenantCodeSequence")
             .HasMin(1L)
             .HasMax(99999999L);
 

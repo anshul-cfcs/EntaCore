@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Infrastructure.Entities;
 
-public partial class CompanyCodeCounter
+public partial class TenantCodeCounter
 {
     public string Prefix { get; set; } = null!;
 

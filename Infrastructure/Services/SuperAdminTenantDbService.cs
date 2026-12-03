@@ -18,25 +18,25 @@ using static System.Net.WebRequestMethods;
 
 namespace Infrastructure.Services
 {
-    public class SuperAdminCompanyDbService : ISuperAdminCompanyDbService
+    public class SuperAdminTenantDbService : ISuperAdminTenantDbService
     {
 
         private readonly IDapperConnectionFactory _connectionFactory;
         private readonly CoreDbContext _context;
-        private readonly ICompanyFolderService _companyFolderService;
+        private readonly ITenantFolderService _TenantFolderService;
         private readonly IFileStorageService _fileStorageService;
         private readonly FileUploadOptions _fileUploadOptions;
 
-        public SuperAdminCompanyDbService(CoreDbContext context, IDapperConnectionFactory connectionFactory, ICompanyFolderService companyFolderService, IFileStorageService fileStorageService, IOptions<FileUploadOptions> fileUploadOptions)
+        public SuperAdminTenantDbService(CoreDbContext context, IDapperConnectionFactory connectionFactory, ITenantFolderService TenantFolderService, IFileStorageService fileStorageService, IOptions<FileUploadOptions> fileUploadOptions)
         {
             _connectionFactory = connectionFactory;
             _context = context;
             _fileStorageService = fileStorageService;
-            _companyFolderService = companyFolderService;
+            _TenantFolderService = TenantFolderService;
             _fileUploadOptions = fileUploadOptions.Value;
         }
-        //------------------------ Company ----------------------------------------------- 
-        public async Task<PagedResult<CompanyListDto>> GetCompanyListAsync(CompanyFilters filter)
+        //------------------------ Tenant ----------------------------------------------- 
+        public async Task<PagedResult<TenantListDto>> GetTenantListAsync(TenantFilters filter)
         {
             var parameters = new
             {
@@ -51,12 +51,12 @@ namespace Infrastructure.Services
             using var connection = _connectionFactory.CreateConnection();
             try
             {
-                using var results = await connection.QueryMultipleAsync(StoredProcudures.SuperAdmin.GetCompanyList, parameters, commandType: CommandType.StoredProcedure);
+                using var results = await connection.QueryMultipleAsync(StoredProcudures.SuperAdmin.GetTenantList, parameters, commandType: CommandType.StoredProcedure);
 
                 var totalCount = await results.ReadSingleAsync<int>();
-                var companies = (await results.ReadAsync<CompanyListDto>()).ToList();
+                var companies = (await results.ReadAsync<TenantListDto>()).ToList();
 
-                return new PagedResult<CompanyListDto>
+                return new PagedResult<TenantListDto>
                 {
                     TotalCount = totalCount,
                     NextPageAvailable = (long)filter.PageNo * filter.PageSize < totalCount,
@@ -68,169 +68,169 @@ namespace Infrastructure.Services
                 throw new AppException(ex.Message, statusCode: 401);
             }
         }
-        public async Task<CompanyDetailDto?> GetCompanyDetailAsync(int companyID)
+        public async Task<TenantDetailDto?> GetTenantDetailAsync(int TenantID)
         {
             using var connection = _connectionFactory.CreateConnection();
-            return await connection.QuerySingleOrDefaultAsync<CompanyDetailDto>(StoredProcudures.SuperAdmin.GetCompanyDetail, new { companyID }, commandType: CommandType.StoredProcedure);
+            return await connection.QuerySingleOrDefaultAsync<TenantDetailDto>(StoredProcudures.SuperAdmin.GetTenantDetail, new { TenantID }, commandType: CommandType.StoredProcedure);
         }
-        public async Task<int> CreateCompanyAsync(CompanyInsUpdtRequest request, long LoginUserId)
+        public async Task<int> CreateTenantAsync(TenantInsUpdtRequest request, long LoginUserId)
         {
-            request.Company.CompanyCode = await GenerateCompanyCodeAsync(request.Company.CompanyName);
+            request.Tenant.TenantCode = await GenerateTenantCodeAsync(request.Tenant.TenantName);
 
-            _companyFolderService.EnsureDefaultCompanyFolders(request.Company.CompanyCode);
-            if (!string.IsNullOrWhiteSpace(request.Company.CompanyLogo))
+            _TenantFolderService.EnsureDefaultTenantFolders(request.Tenant.TenantCode);
+            if (!string.IsNullOrWhiteSpace(request.Tenant.TenantLogo))
             {
-                var logoFolderPath = _companyFolderService.EnsureSubFolder(request.Company.CompanyCode, CompanyFolderNames.Logo);
+                var logoFolderPath = _TenantFolderService.EnsureSubFolder(request.Tenant.TenantCode, TenantFolderNames.Logo);
 
-                var fileName = await _fileStorageService.UploadBase64FileAsync(request.Company.CompanyLogo, logoFolderPath, _fileUploadOptions.AllowedExtensions.ToArray(), _fileUploadOptions.MaxSizeMb);
+                var fileName = await _fileStorageService.UploadBase64FileAsync(request.Tenant.TenantLogo, logoFolderPath, _fileUploadOptions.AllowedExtensions.ToArray(), _fileUploadOptions.MaxSizeMb);
 
                 if (!string.IsNullOrWhiteSpace(fileName))
                 {
-                    request.Company.CompanyLogo = _companyFolderService.GetFileUrl(request.Company.CompanyCode, CompanyFolderNames.Logo, fileName);
+                    request.Tenant.TenantLogo = _TenantFolderService.GetFileUrl(request.Tenant.TenantCode, TenantFolderNames.Logo, fileName);
                 }
             }
 
             var parameters = new
             {
-                request.CompanyID,
-                request.Company.CompanyCode,
-                request.Company.CompanyName,
-                request.Company.LegalName,
-                request.Company.CompanyLogo,
-                request.Company.SubTitle,
-                request.Company.RegistrationNo,
-                request.Company.Gstno,
-                request.Company.AddressLine1,
-                request.Company.AddressLine2,
-                request.Company.CityName,
-                request.Company.Pin,
-                request.Company.StateId,
-                request.Company.CountryId,
-                request.Company.Phone,
-                request.Company.Mobile,
-                request.Company.MailId,
-                request.Company.WebsiteUrl,
-                request.Company.PrimaryContactName,
-                request.Company.PrimaryContactPhone,
-                request.Company.PrimaryContactEmail,
-                request.Company.TimeZoneId,
-                request.Company.BaseUtcOffsetSec,
-                request.Company.CurrencyId,
-                request.Company.GracePeriodDays,
-                request.Company.MaxBranches,
-                request.Company.MaxUsers,
-                request.Company.IsTrial,
-                request.Company.CompanyStatus,
-                request.Company.IsActive,
-                request.Company.CompanyValidFrom,
-                request.Company.CompanyValidUpto,
-                request.Company.FinancialYearStartMonth,
-                request.Company.IsDMS,
-                request.Company.IsCase,
-                request.Company.IsCompliance,
-                request.Company.IsTrading,
-                request.Company.IsBulkMail,
+                request.TenantID,
+                request.Tenant.TenantCode,
+                request.Tenant.TenantName,
+                request.Tenant.LegalName,
+                request.Tenant.TenantLogo,
+                request.Tenant.SubTitle,
+                request.Tenant.RegistrationNo,
+                request.Tenant.Gstno,
+                request.Tenant.AddressLine1,
+                request.Tenant.AddressLine2,
+                request.Tenant.CityName,
+                request.Tenant.Pin,
+                request.Tenant.StateId,
+                request.Tenant.CountryId,
+                request.Tenant.Phone,
+                request.Tenant.Mobile,
+                request.Tenant.MailId,
+                request.Tenant.WebsiteUrl,
+                request.Tenant.PrimaryContactName,
+                request.Tenant.PrimaryContactPhone,
+                request.Tenant.PrimaryContactEmail,
+                request.Tenant.TimeZoneId,
+                request.Tenant.BaseUtcOffsetSec,
+                request.Tenant.CurrencyId,
+                request.Tenant.GracePeriodDays,
+                request.Tenant.MaxBranches,
+                request.Tenant.MaxUsers,
+                request.Tenant.IsTrial,
+                request.Tenant.TenantStatus,
+                request.Tenant.IsActive,
+                request.Tenant.TenantValidFrom,
+                request.Tenant.TenantValidUpto,
+                request.Tenant.FinancialYearStartMonth,
+                request.Tenant.IsDMS,
+                request.Tenant.IsCase,
+                request.Tenant.IsCompliance,
+                request.Tenant.IsTrading,
+                request.Tenant.IsBulkMail,
                 LoginUserId
             };
 
             using var connection = _connectionFactory.CreateConnection();
-            var companyid=0;
+            var Tenantid=0;
             try
             {
-                companyid = await connection.QuerySingleOrDefaultAsync<int>(StoredProcudures.SuperAdmin.CompanyInsUpdt, parameters, commandType: CommandType.StoredProcedure);
+                Tenantid = await connection.QuerySingleOrDefaultAsync<int>(StoredProcudures.SuperAdmin.TenantInsUpdt, parameters, commandType: CommandType.StoredProcedure);
             }
             catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
             {
                 throw new AppException(ex.Message, statusCode: 401);
             }
-            return companyid;
+            return Tenantid;
         }
-        public async Task<int> UpdateCompanyAsync(CompanyInsUpdtRequest request, long LoginUserId)
+        public async Task<int> UpdateTenantAsync(TenantInsUpdtRequest request, long LoginUserId)
         {
-            if (!string.IsNullOrWhiteSpace(request.Company.CompanyLogo))
+            if (!string.IsNullOrWhiteSpace(request.Tenant.TenantLogo))
             {
-                var logoFolderPath = _companyFolderService.EnsureSubFolder(request.Company.CompanyCode, CompanyFolderNames.Logo);
+                var logoFolderPath = _TenantFolderService.EnsureSubFolder(request.Tenant.TenantCode, TenantFolderNames.Logo);
 
-                var fileName = await _fileStorageService.UploadBase64FileAsync(request.Company.CompanyLogo, logoFolderPath, _fileUploadOptions.AllowedExtensions.ToArray(), _fileUploadOptions.MaxSizeMb);
+                var fileName = await _fileStorageService.UploadBase64FileAsync(request.Tenant.TenantLogo, logoFolderPath, _fileUploadOptions.AllowedExtensions.ToArray(), _fileUploadOptions.MaxSizeMb);
 
                 if (!string.IsNullOrWhiteSpace(fileName))
                 {
-                    request.Company.CompanyLogo = _companyFolderService.GetFileUrl(request.Company.CompanyCode, CompanyFolderNames.Logo, fileName);
+                    request.Tenant.TenantLogo = _TenantFolderService.GetFileUrl(request.Tenant.TenantCode, TenantFolderNames.Logo, fileName);
                 }
             }
 
             var parameters = new
             {
-                request.CompanyID,
-                request.Company.CompanyCode,
-                request.Company.CompanyName,
-                request.Company.LegalName,
-                request.Company.CompanyLogo,
-                request.Company.SubTitle,
-                request.Company.RegistrationNo,
-                request.Company.Gstno,
-                request.Company.AddressLine1,
-                request.Company.AddressLine2,
-                request.Company.CityName,
-                request.Company.Pin,
-                request.Company.StateId,
-                request.Company.CountryId,
-                request.Company.Phone,
-                request.Company.Mobile,
-                request.Company.MailId,
-                request.Company.WebsiteUrl,
-                request.Company.PrimaryContactName,
-                request.Company.PrimaryContactPhone,
-                request.Company.PrimaryContactEmail,
-                request.Company.TimeZoneId,
-                request.Company.BaseUtcOffsetSec,
-                request.Company.CurrencyId,
-                request.Company.GracePeriodDays,
-                request.Company.MaxBranches,
-                request.Company.MaxUsers,
-                request.Company.IsTrial,
-                request.Company.CompanyStatus,
-                request.Company.IsActive,
-                request.Company.CompanyValidFrom,
-                request.Company.CompanyValidUpto,
-                request.Company.FinancialYearStartMonth,
-                request.Company.IsDMS,
-                request.Company.IsCase,
-                request.Company.IsCompliance,
-                request.Company.IsTrading,
-                request.Company.IsBulkMail,
+                request.TenantID,
+                request.Tenant.TenantCode,
+                request.Tenant.TenantName,
+                request.Tenant.LegalName,
+                request.Tenant.TenantLogo,
+                request.Tenant.SubTitle,
+                request.Tenant.RegistrationNo,
+                request.Tenant.Gstno,
+                request.Tenant.AddressLine1,
+                request.Tenant.AddressLine2,
+                request.Tenant.CityName,
+                request.Tenant.Pin,
+                request.Tenant.StateId,
+                request.Tenant.CountryId,
+                request.Tenant.Phone,
+                request.Tenant.Mobile,
+                request.Tenant.MailId,
+                request.Tenant.WebsiteUrl,
+                request.Tenant.PrimaryContactName,
+                request.Tenant.PrimaryContactPhone,
+                request.Tenant.PrimaryContactEmail,
+                request.Tenant.TimeZoneId,
+                request.Tenant.BaseUtcOffsetSec,
+                request.Tenant.CurrencyId,
+                request.Tenant.GracePeriodDays,
+                request.Tenant.MaxBranches,
+                request.Tenant.MaxUsers,
+                request.Tenant.IsTrial,
+                request.Tenant.TenantStatus,
+                request.Tenant.IsActive,
+                request.Tenant.TenantValidFrom,
+                request.Tenant.TenantValidUpto,
+                request.Tenant.FinancialYearStartMonth,
+                request.Tenant.IsDMS,
+                request.Tenant.IsCase,
+                request.Tenant.IsCompliance,
+                request.Tenant.IsTrading,
+                request.Tenant.IsBulkMail,
                 LoginUserId
             };
 
             using var connection = _connectionFactory.CreateConnection();
-            var companyid = 0;
+            var Tenantid = 0;
             try
             {
-                companyid = await connection.QuerySingleOrDefaultAsync<int>(StoredProcudures.SuperAdmin.CompanyInsUpdt, parameters, commandType: CommandType.StoredProcedure);
+                Tenantid = await connection.QuerySingleOrDefaultAsync<int>(StoredProcudures.SuperAdmin.TenantInsUpdt, parameters, commandType: CommandType.StoredProcedure);
             }
             catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
             {
                 throw new AppException(ex.Message, statusCode: 401);
             }
-            return companyid;
+            return Tenantid;
         }
-        private async Task<string> GenerateCompanyCodeAsync(string companyName)
+        private async Task<string> GenerateTenantCodeAsync(string TenantName)
         {
-            var namePrefix = BuildCompanyCodePrefix(companyName);
+            var namePrefix = BuildTenantCodePrefix(TenantName);
             var prefix = new string(namePrefix.Where(c => c is (>= 'A' and <= 'Z') or (>= '0' and <= '9')).ToArray()).PadRight(4, 'X');
 
             using var connection = _connectionFactory.CreateConnection();
-            var number = await connection.QuerySingleAsync<int>("SELECT NEXT VALUE FOR dbo.CompanyCodeSequence;");
+            var number = await connection.QuerySingleAsync<int>("SELECT NEXT VALUE FOR dbo.TenantCodeSequence;");
 
             return FormattableString.Invariant($"{prefix}C{number:D8}");
         }
-        private static string BuildCompanyCodePrefix(string companyName)
+        private static string BuildTenantCodePrefix(string TenantName)
         {
-            if (string.IsNullOrWhiteSpace(companyName)) throw new AppException("Company name is required.");
+            if (string.IsNullOrWhiteSpace(TenantName)) throw new AppException("Tenant name is required.");
 
-            var words = companyName.ToUpper().Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(CleanCompanyWord).Where(x => !string.IsNullOrWhiteSpace(x)).Where(x => !CompanyCodeIgnoreWords.Contains(x)).ToList();
+            var words = TenantName.ToUpper().Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(CleanTenantWord).Where(x => !string.IsNullOrWhiteSpace(x)).Where(x => !TenantCodeIgnoreWords.Contains(x)).ToList();
 
-            if (!words.Any()) throw new AppException("Valid company name is required.");
+            if (!words.Any()) throw new AppException("Valid Tenant name is required.");
 
             if (words.Count == 1)
             {
@@ -248,15 +248,15 @@ namespace Infrastructure.Services
 
             return $"{firstWordPart}{words[1][0]}{words[2][0]}";
         }
-        private static string CleanCompanyWord(string word)
+        private static string CleanTenantWord(string word)
         {
 
             return new string(word.Where(char.IsLetterOrDigit).ToArray());
         }
-        private static readonly HashSet<string> CompanyCodeIgnoreWords = new(StringComparer.OrdinalIgnoreCase) { "AND", "THE", "OF", "FOR", "PVT", "PRIVATE", "LTD", "LIMITED", "LLP", "INC", "CORP", "COMPANY", "CO" };
+        private static readonly HashSet<string> TenantCodeIgnoreWords = new(StringComparer.OrdinalIgnoreCase) { "AND", "THE", "OF", "FOR", "PVT", "PRIVATE", "LTD", "LIMITED", "LLP", "INC", "CORP", "Tenant", "CO" };
 
 
-        //------------------------ Company Admin ----------------------------------------- 
+        //------------------------ Tenant Admin ----------------------------------------- 
         public async Task<PagedResult<AdminListDto>> GetAdminListAsync(AdminListFilterDto filter)
         {
             var parameters = new
@@ -267,8 +267,8 @@ namespace Infrastructure.Services
                 filter.PageSize,
                 SortColumn = filter.SortColumnName?.Trim() ?? string.Empty,
                 filter.SortDirection,
-                CompanyID = filter.CompanyId,
-                RoleID = (int)LoginType.CompanyAdmin
+                TenantID = filter.TenantId,
+                RoleID = (int)LoginType.TenantAdmin
             };
 
             using var connection = _connectionFactory.CreateConnection();
@@ -301,7 +301,7 @@ namespace Infrastructure.Services
         {
             var parameters = new
             {
-                CompanyID = request.CompanyId,
+                TenantID = request.TenantId,
                 EmailID = request.EmailId,
                 request.UserName,
                 request.FirstName,
@@ -322,11 +322,11 @@ namespace Infrastructure.Services
 
 
         //------------------------ Mail Configuration -------------------------------------
-        public async Task<List<MailConfigListResultDto>> GetMailConfigListAsync(int companyId)
+        public async Task<List<MailConfigListResultDto>> GetMailConfigListAsync(int TenantId)
         {
             var parameters = new
             {
-                CompanyID = companyId
+                TenantID = TenantId
             };
 
             using var connection = _connectionFactory.CreateConnection();
@@ -354,7 +354,7 @@ namespace Infrastructure.Services
             var parameters = new
             {
                 MailConfigurationID = request.MailConfigurationId,
-                CompanyID = request.CompanyId,
+                TenantID = request.TenantId,
                 SenderMailID = request.SenderMailId,
                 request.SenderPasswordHash,
                 request.Smtpserver,

@@ -10,7 +10,7 @@ namespace Application.DTOs
     }
     public class CommunicationLogRequest
     {
-        public int CompanyId { get; set; }
+        public int TenantId { get; set; }
 
         public CommunicationType CommunicationTypeId { get; set; }
 

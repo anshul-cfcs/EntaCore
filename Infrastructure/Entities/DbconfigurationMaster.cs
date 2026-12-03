@@ -7,15 +7,13 @@ public partial class DbconfigurationMaster
 {
     public Guid DbconfigurationId { get; set; }
 
-    public int CompanyId { get; set; }
-
     public string? ServerName { get; set; }
 
     public string? Dbname { get; set; }
 
     public string? UserId { get; set; }
 
-    public string? PwdHash { get; set; }
+    public string? Pwd { get; set; }
 
     public bool? ServerCertificate { get; set; }
 
@@ -30,4 +28,8 @@ public partial class DbconfigurationMaster
     public DateTime? UpdatedAt { get; set; }
 
     public Guid? UpdatedBy { get; set; }
+
+    public int? TenantId { get; set; }
+
+    public virtual TenantMaster? Tenant { get; set; }
 }

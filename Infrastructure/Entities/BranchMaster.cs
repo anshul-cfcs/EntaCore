@@ -9,7 +9,7 @@ public partial class BranchMaster
 
     public string BranchName { get; set; } = null!;
 
-    public int CompanyId { get; set; }
+    public int TenantId { get; set; }
 
     public Guid? BranchManagerId { get; set; }
 

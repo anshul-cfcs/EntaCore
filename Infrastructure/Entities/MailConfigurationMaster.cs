@@ -7,8 +7,6 @@ public partial class MailConfigurationMaster
 {
     public Guid MailConfigurationId { get; set; }
 
-    public int? CompanyId { get; set; }
-
     public string SenderMailId { get; set; } = null!;
 
     public string SenderPasswordHash { get; set; } = null!;
@@ -25,9 +23,9 @@ public partial class MailConfigurationMaster
 
     public string FromName { get; set; } = null!;
 
-    public string? DisplayCompanyName { get; set; }
+    public string? DisplayTenantName { get; set; }
 
-    public string? DisplayCompanyAddress { get; set; }
+    public string? DisplayTenantAddress { get; set; }
 
     public string? ContactNo { get; set; }
 
@@ -49,5 +47,7 @@ public partial class MailConfigurationMaster
 
     public Guid? UpdatedBy { get; set; }
 
-    public virtual CompanyMaster? Company { get; set; }
+    public int? TenantId { get; set; }
+
+    public virtual TenantMaster? Tenant { get; set; }
 }

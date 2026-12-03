@@ -6,7 +6,7 @@
     public class MailConfigInsUpdRequest
     {
         public Guid MailConfigurationId { get; set; }
-        public int CompanyId { get; set; }
+        public int TenantId { get; set; }
         public bool WantDefaultConfiguration { get; set; }
         public string SenderMailId { get; set; } = string.Empty;
         public string SenderPasswordHash { get; set; } = string.Empty;
@@ -23,13 +23,13 @@
     }
     public class MailConfigListRequest
     {
-        public int CompanyId { get; set; }
+        public int TenantId { get; set; }
     }
     public class MailConfigListResultDto
     {
         public Guid MailConfigurationId { get; set; }
-        public int CompanyId { get; set; }
-        public string CompanyName { get; set; } = string.Empty;
+        public int TenantId { get; set; }
+        public string TenantName { get; set; } = string.Empty;
         public string SenderMailId { get; set; } = string.Empty;
         public string SenderPasswordHash { get; set; } = string.Empty;
         public string Smtpserver { get; set; } = string.Empty;
@@ -42,8 +42,8 @@
     public class MailConfigDetailDto
     {
         public Guid MailConfigurationId { get; set; }
-        public int CompanyId { get; set; }
-        public string CompanyName { get; set; } = string.Empty;
+        public int TenantId { get; set; }
+        public string TenantName { get; set; } = string.Empty;
         public string SenderMailId { get; set; } = string.Empty;
         public string SenderPasswordHash { get; set; } = string.Empty;
         public string Smtpserver { get; set; } = string.Empty;
@@ -51,8 +51,8 @@
         public bool SslMode { get; set; }
         public string FromMailId { get; set; } = string.Empty;
         public string FromName { get; set; } = string.Empty;
-        public string DisplayCompanyName { get; set; } = string.Empty;
-        public string DisplayCompanyAddress { get; set; } = string.Empty;
+        public string DisplayTenantName { get; set; } = string.Empty;
+        public string DisplayTenantAddress { get; set; } = string.Empty;
         public string ContactNo { get; set; } = string.Empty;
         public string ContactEmail { get; set; } = string.Empty;
         public string CreatedAt { get; set; } = string.Empty;

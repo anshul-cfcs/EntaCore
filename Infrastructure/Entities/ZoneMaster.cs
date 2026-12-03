@@ -27,7 +27,7 @@ public partial class ZoneMaster
 
     public bool IsDeleted { get; set; }
 
-    public virtual ICollection<BranchMaster> BranchMasters { get; set; } = new List<BranchMaster>();
+    public virtual ICollection<EmployeeMasterTenant> EmployeeMasterTenants { get; set; } = new List<EmployeeMasterTenant>();
 
-    public virtual ICollection<EmployeeMaster> EmployeeMasters { get; set; } = new List<EmployeeMaster>();
+    public virtual ICollection<PlantMaster> PlantMasters { get; set; } = new List<PlantMaster>();
 }

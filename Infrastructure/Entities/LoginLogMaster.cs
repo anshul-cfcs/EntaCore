@@ -11,8 +11,6 @@ public partial class LoginLogMaster
 
     public long? UserLoginId { get; set; }
 
-    public int? CompanyId { get; set; }
-
     public string? UserName { get; set; }
 
     public int? LoginTypeId { get; set; }
@@ -41,9 +39,11 @@ public partial class LoginLogMaster
 
     public DateTime CreatedAt { get; set; }
 
-    public virtual CompanyMaster? Company { get; set; }
+    public int? TenantId { get; set; }
 
     public virtual EmployeeMaster? Employee { get; set; }
+
+    public virtual TenantMaster? Tenant { get; set; }
 
     public virtual UserLogin? UserLogin { get; set; }
 }

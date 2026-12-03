@@ -5,22 +5,22 @@ using System.Text.RegularExpressions;
 
 namespace Infrastructure.Services
 {
-    public class CompanyFolderService : ICompanyFolderService
+    public class TenantFolderService : ITenantFolderService
     {
         private readonly string _rootPath;
         private readonly IFileStorageService _fileStorageService;
         private const string RootFolder = "UploadedFiles";
-        public CompanyFolderService(IFileStorageService fileStorageService)
+        public TenantFolderService(IFileStorageService fileStorageService)
         {
             _rootPath = Directory.GetCurrentDirectory();
             _fileStorageService = fileStorageService;
         }
-        public string EnsureCompanyRoot(string companyCode)
+        public string EnsureTenantRoot(string TenantCode)
         {
-            if (string.IsNullOrWhiteSpace(companyCode))
-                throw new AppException("Company code is required.");
+            if (string.IsNullOrWhiteSpace(TenantCode))
+                throw new AppException("Tenant code is required.");
 
-            var safeCode = Sanitize(companyCode);
+            var safeCode = Sanitize(TenantCode);
 
             var path = Path.Combine(_rootPath, RootFolder, safeCode);
 
@@ -28,33 +28,33 @@ namespace Infrastructure.Services
 
             return path;
         }
-        public string EnsureSubFolder(string companyCode, string folderName)
+        public string EnsureSubFolder(string TenantCode, string folderName)
         {
             if (string.IsNullOrWhiteSpace(folderName))
                 throw new AppException("Folder name is required.");
 
-            var companyRoot = EnsureCompanyRoot(companyCode);
+            var TenantRoot = EnsureTenantRoot(TenantCode);
             var safeFolderName = Sanitize(folderName);
 
-            var path = Path.Combine(companyRoot, safeFolderName);
+            var path = Path.Combine(TenantRoot, safeFolderName);
 
             CreateIfNotExists(path);
 
             return path;
         }
-        public void EnsureDefaultCompanyFolders(string companyCode)
+        public void EnsureDefaultTenantFolders(string TenantCode)
         {
-            EnsureCompanyRoot(companyCode);
+            EnsureTenantRoot(TenantCode);
 
-            foreach (var folderName in CompanyFolderNames.All)
+            foreach (var folderName in TenantFolderNames.All)
             {
-                EnsureSubFolder(companyCode, folderName);
+                EnsureSubFolder(TenantCode, folderName);
             }
         }
-        public string GetFileUrl(string companyCode, string folderName, string fileName)
+        public string GetFileUrl(string TenantCode, string folderName, string fileName)
         {
-            if (string.IsNullOrWhiteSpace(companyCode))
-                throw new AppException("Company code is required.");
+            if (string.IsNullOrWhiteSpace(TenantCode))
+                throw new AppException("Tenant code is required.");
 
             if (string.IsNullOrWhiteSpace(folderName))
                 throw new AppException("Folder name is required.");
@@ -62,7 +62,7 @@ namespace Infrastructure.Services
             if (string.IsNullOrWhiteSpace(fileName))
                 throw new AppException("File name is required.");
 
-            var safeCode = Sanitize(companyCode);
+            var safeCode = Sanitize(TenantCode);
             var safeFolderName = Sanitize(folderName);
 
             return $"/{RootFolder}/{safeCode}/{safeFolderName}/{fileName}";
@@ -78,15 +78,15 @@ namespace Infrastructure.Services
 
             return string.IsNullOrWhiteSpace(cleaned) ? "DEFAULT" : cleaned;
         }
-        public async Task<string?> UploadCompanyFileAsync(string? base64File, string companyCode, string folderName, string[] allowedExtensions, double maxFileSizeInMb)
+        public async Task<string?> UploadTenantFileAsync(string? base64File, string TenantCode, string folderName, string[] allowedExtensions, double maxFileSizeInMb)
         {
             if (string.IsNullOrWhiteSpace(base64File)) return null;
 
-            var folderPath = EnsureSubFolder(companyCode, folderName);
+            var folderPath = EnsureSubFolder(TenantCode, folderName);
 
             var fileName = await _fileStorageService.UploadBase64FileAsync(base64File, folderPath, allowedExtensions, maxFileSizeInMb);
 
-            return string.IsNullOrWhiteSpace(fileName) ? null : GetFileUrl(companyCode, folderName, fileName);
+            return string.IsNullOrWhiteSpace(fileName) ? null : GetFileUrl(TenantCode, folderName, fileName);
         }
     }
 }

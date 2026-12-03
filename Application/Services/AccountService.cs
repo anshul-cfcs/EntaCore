@@ -33,30 +33,33 @@ namespace Application.Services
 
             var authCode = result.AuthCode;
 
-            var access = await ValidateCompanyAccessAsync(result.CompanyID, result.RoleID);
+            var access = await ValidateTenantAccessAsync(result.TenantID, result.RoleID);
 
             if (string.IsNullOrWhiteSpace(authCode))
                 throw new InvalidOperationException("Login did not return a session ID.");
 
             // If OTP flow is enabled
-            if (result.OTPKey.HasValue)
+            if (result.IsTwoFactorAuth)
             {
-                await _accountMailService.SendLoginOtpAsync(result);
+                if (result.OTPKey.HasValue)
+                {
+                    await _accountMailService.SendLoginOtpAsync(result);
 
-                return new ResponseJson(
-                    new Meta(1, $"OTP sent on {MaskEmail(result.EmailID)}, please verify to continue."),
-                    new
-                    {
-                        IsAuthValue = true,
-                        OTPKey = result.OTPKey
-                    });
+                    return new ResponseJson(
+                        new Meta(1, $"OTP sent on {MaskEmail(result.EmailID)}, please verify to continue."),
+                        new
+                        {
+                            IsAuthValue = true,
+                            OTPKey = result.OTPKey
+                        });
+                }
             }
 
             var tokenPayload = new LoginTokenDetail
             {
                 UserLoginID = result.UserLoginID,
                 EmployeeID = result.EmployeeID,
-                CompanyID = result.CompanyID,
+                TenantID = result.TenantID,
                 RoleID = result.RoleID,
                 RoleCode = result.RoleCode,
                 UserName = result.UserName,
@@ -73,9 +76,10 @@ namespace Application.Services
                 EmployeeID = result.EmployeeID,
                 UserName = result.UserName,
                 LoginName = result.FullName,
-                CompanyID = result.CompanyID,
+                TenantID = result.TenantID,
                 RoleID = result.RoleID,
                 PasswordAge = result.PasswordAge,
+                IsTwoFactorAuth = result.IsTwoFactorAuth,
                 PasswordChangeReminderDays = result.PasswordChangeReminderDays,
                 SubscriptionExpired = access.SubscriptionExpired,
                 RedirectToRenewal = access.RedirectToRenewal
@@ -90,13 +94,13 @@ namespace Application.Services
             if (result == null)
                 throw new AppException("Invalid OTP or OTP expired");
 
-            var access = await ValidateCompanyAccessAsync(result.CompanyID, result.RoleID);
+            var access = await ValidateTenantAccessAsync(result.TenantID, result.RoleID);
 
             var tokenPayload = new LoginTokenDetail
             {
                 UserLoginID = result.UserLoginID,
                 EmployeeID = result.EmployeeID,
-                CompanyID = result.CompanyID,
+                TenantID = result.TenantID,
                 BranchID = result.BranchID,
                 RoleID = result.RoleID,
                 RoleCode = result.RoleCode,
@@ -105,7 +109,7 @@ namespace Application.Services
             };
 
             var tokenResult = _tokenService.CreateToken(tokenPayload);
-            //var hierarchy = await _userRoleDbService.GetEmployeeHierarchyAsync(result.CompanyID, result.EmployeeID);
+            //var hierarchy = await _userRoleDbService.GetEmployeeHierarchyAsync(result.TenantID, result.EmployeeID);
 
             var response = new TokenDetailDto
             {
@@ -115,14 +119,14 @@ namespace Application.Services
                 EmployeeID = result.EmployeeID,
                 UserName = result.UserName,
                 LoginName = result.FullName,
-                CompanyID = result.CompanyID,
+                TenantID = result.TenantID,
                 BranchID = result.BranchID,
                 RoleID = result.RoleID,
                 PasswordAge = result.PasswordAge,
                 PasswordChangeReminderDays = result.PasswordChangeReminderDays,
                 SubscriptionExpired = access.SubscriptionExpired,
                 RedirectToRenewal = access.RedirectToRenewal
-                //IsHR = result.RoleID == (int)LoginType.CompanyAdmin || result.RoleID == (int)LoginType.SuperAdmin,
+                //IsHR = result.RoleID == (int)LoginType.TenantAdmin || result.RoleID == (int)LoginType.SuperAdmin,
                 //IsRM = hierarchy.IsRM,
                 //IsCH = hierarchy.IsCH
             };
@@ -197,24 +201,24 @@ namespace Application.Services
 
             return new ResponseJson(new Meta(1, "Logout successfully"));
         }
-        private async Task<LoginAccessResult> ValidateCompanyAccessAsync(int companyId, int roleId)
+        private async Task<LoginAccessResult> ValidateTenantAccessAsync(int TenantId, int roleId)
         {
             if (roleId == (int)LoginType.SuperAdmin)
                 return new LoginAccessResult();
 
-            var companyAccess = await _authenticationDbService.GetLoginCompanyAccessAsync(companyId);
+            var TenantAccess = await _authenticationDbService.GetLoginTenantAccessAsync(TenantId);
             var today = DateTime.Today;
 
-            if (companyAccess == null || companyAccess.IsDeleted || !companyAccess.IsActive) 
-                throw new AppException("Company is inactive. Please contact administrator.");
+            if (TenantAccess == null || TenantAccess.IsDeleted || !TenantAccess.IsActive) 
+                throw new AppException("Tenant is inactive. Please contact administrator.");
 
-            if (companyAccess.CompanyValidFrom.HasValue && companyAccess.CompanyValidFrom.Value.Date > today) 
-                throw new AppException("Company registration is not active. Please contact administrator.");
+            if (TenantAccess.TenantValidFrom.HasValue && TenantAccess.TenantValidFrom.Value.Date > today) 
+                throw new AppException("Tenant registration is not active. Please contact administrator.");
 
-            if (companyAccess.CompanyValidUpto.HasValue && companyAccess.CompanyValidUpto.Value.Date < today)
-                throw new AppException("Company registration has expired. Please contact administrator.");
+            if (TenantAccess.TenantValidUpto.HasValue && TenantAccess.TenantValidUpto.Value.Date < today)
+                throw new AppException("Tenant registration has expired. Please contact administrator.");
 
-            var subscriptionExpired = companyAccess.SubscriptionEndDate.HasValue && companyAccess.SubscriptionEndDate.Value.Date.AddDays(companyAccess.GracePeriodDays) < today;
+            var subscriptionExpired = TenantAccess.SubscriptionEndDate.HasValue && TenantAccess.SubscriptionEndDate.Value.Date.AddDays(TenantAccess.GracePeriodDays) < today;
 
             return new LoginAccessResult
             {

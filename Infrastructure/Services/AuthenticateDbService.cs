@@ -154,18 +154,16 @@ namespace Infrastructure.Services
             await _context.SaveChangesAsync();
             return true;
         }
-        public async Task<LoginCompanyAccessDto?> GetLoginCompanyAccessAsync(int companyId)
+        public async Task<LoginTenantAccessDto?> GetLoginTenantAccessAsync(int TenantId)
         {
-            return await _context.CompanyMasters.AsNoTracking().Where(x => x.CompanyId == companyId)
-            .Select(x => new LoginCompanyAccessDto
+            return await _context.TenantMasters.AsNoTracking().Where(x => x.TenantId == TenantId)
+            .Select(x => new LoginTenantAccessDto
             {
-                CompanyId = x.CompanyId,
+                TenantId = x.TenantId,
                 IsActive = x.IsActive,
                 IsDeleted = x.IsDeleted,
-                CompanyValidFrom = x.CompanyValidFrom,
-                CompanyValidUpto = x.CompanyValidUpto,
-                SubscriptionStartDate = x.SubscriptionStartDate,
-                SubscriptionEndDate = x.SubscriptionEndDate,
+                TenantValidFrom = x.TenantValidFrom,
+                TenantValidUpto = x.TenantValidUpto,
                 GracePeriodDays = x.GracePeriodDays
             })
             .FirstOrDefaultAsync();

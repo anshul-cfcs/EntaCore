@@ -12,6 +12,6 @@ namespace Application.Interfaces.Database
         Task<LoginResultDto?> LoginOtpRegenerateAsync(LoginOTPRegenerateRequest request);
         Task<bool> LogoutAsync(long userLoginId, byte[] hashedToken);
         Task<LoginResultDto?> GenerateSetPasswordLinkAsync(string userName, long updatedBy);
-        Task<LoginCompanyAccessDto?> GetLoginCompanyAccessAsync(int companyId);
+        Task<LoginTenantAccessDto?> GetLoginTenantAccessAsync(int TenantId);
     }
 }
