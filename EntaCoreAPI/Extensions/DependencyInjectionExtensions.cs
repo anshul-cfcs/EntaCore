@@ -1,10 +1,14 @@
 ﻿using Application.Interfaces;
 using Application.Interfaces.Database;
+using Application.Interfaces.Database.DMS;
+using Application.Interfaces.DMS;
 using Application.Services;
+using Application.Services.DMS;
 using Infrastructure.Data;
 using Infrastructure.Options;
 using Infrastructure.Services;
 using Infrastructure.Services.Database;
+using Infrastructure.Services.DMS;
 using Infrastructure.Services.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -85,6 +89,8 @@ namespace EntaCoreAPI.Extensions
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<ITenantFolderService, TenantFolderService>();
             services.AddScoped<IFileStorageService, FileStorageService>();
+            services.AddScoped<IDocumentService, DocumentService>();
+            services.AddScoped<IDocumentDbService, DocumentDbService>();
         }
         private static void AddDatabase(IServiceCollection services, IConfiguration configuration)
         {

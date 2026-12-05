@@ -9,6 +9,7 @@ namespace Application.Interfaces
         long GetUserLoginId();
         Guid GetEmployeeId();
         int GetTenantId();
+        public string GetTenantCode();
         int? GetBranchId();
         int? GetZoneId();
         int GetRoleId();

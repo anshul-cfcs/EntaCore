@@ -30,5 +30,11 @@ namespace Infrastructure.Helpers
             public const string LoginOTPRegenerate = "dbo.LoginOTPRegenerate";
             public const string GenerateSetPasswordLink = "dbo.GenerateSetPasswordLink";
         }
+        public static class Document
+        {
+            public const string DocumentList = "dbo.DocumentList";
+            public const string DocumentDetail = "dbo.DocumentDetail";
+            public const string DocumentInsUpdt = "dbo.DocumentInsUpdt";
+        }
     }
 }

@@ -11,5 +11,6 @@ namespace Application.Interfaces
         bool IsValidFileSize(string base64String, double maxFileSizeInMb);
         bool IsValidFileExtension(string base64String, string[] allowedExtensions);
         string GetFileExtensionFromBase64(string base64String);
+        double GetFileSizeFromBase64(string base64String);
     }
 }

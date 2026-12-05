@@ -1,8 +1,5 @@
 ﻿using Application.Interfaces;
 using Domain.Exceptions;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Infrastructure.Services
 {
@@ -86,6 +83,14 @@ namespace Infrastructure.Services
             if (string.IsNullOrWhiteSpace(base64String)) return string.Empty;
 
             return base64String.Contains(',') ? base64String.Split(',')[1] : base64String;
+        }
+        public double GetFileSizeFromBase64(string base64String)
+        {
+            var base64Data = ExtractBase64Data(base64String);
+            var fileBytes = Convert.FromBase64String(base64Data);
+
+            var fileSizeInMb = fileBytes.Length / (1024.0 * 1024.0);
+            return fileSizeInMb;
         }
     }
 }

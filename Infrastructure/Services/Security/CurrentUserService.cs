@@ -25,6 +25,7 @@ namespace Infrastructure.Services.Security
         public Guid GetEmployeeId() => Guid.TryParse(User?.FindFirst("EmployeeID")?.Value, out var value) ? value : Guid.Empty;
 
         public int GetTenantId() => int.TryParse(User?.FindFirst("TenantID")?.Value, out var value) ? value : 0;
+        public string GetTenantCode() => User?.FindFirst("TenantCode")?.Value ?? string.Empty;
 
         public int? GetBranchId() => int.TryParse(User?.FindFirst("BranchID")?.Value, out var value) ? value : null;
         public int? GetZoneId() => int.TryParse(User?.FindFirst("ZoneID")?.Value, out var value) ? value : null;

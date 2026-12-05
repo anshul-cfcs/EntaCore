@@ -30,5 +30,17 @@ namespace Domain.CommonModels
             Trading,
             BulkMail
         };
+
+    }
+    public class DMSFolderNames
+    {
+        public const string DocumentFile = "DocumentFile";
+        public const string ImprovementFile = "ImprovementFile";
+
+        public static readonly string[] All =
+        {
+            DocumentFile,
+            ImprovementFile
+        };
     }
 }

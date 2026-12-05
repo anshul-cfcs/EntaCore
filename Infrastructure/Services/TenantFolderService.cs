@@ -88,5 +88,24 @@ namespace Infrastructure.Services
 
             return string.IsNullOrWhiteSpace(fileName) ? null : GetFileUrl(TenantCode, folderName, fileName);
         }
+
+
+        //================ DMS Folders ===========================
+        public void EnsureDefaultDMSFolders(string tenantCode)
+        {
+            foreach (var folderName in DMSFolderNames.All)
+                EnsureDMSSubFolder(tenantCode, folderName);
+        }
+        public string EnsureDMSSubFolder(string tenantCode, string folderName)
+        {
+            if (!DMSFolderNames.All.Contains(folderName))
+                throw new AppException("Invalid DMS folder.");
+
+            var DMSRoot = EnsureSubFolder(tenantCode, TenantFolderNames.DMS);
+            var folderPath = Path.Combine(DMSRoot, Sanitize(folderName));
+
+            Directory.CreateDirectory(folderPath);
+            return folderPath;
+        }
     }
 }
