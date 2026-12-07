@@ -19,13 +19,9 @@ public partial class DocumentMaster
 
     public int? SubCatId2 { get; set; }
 
-    public DateOnly? DocumentValidFrom { get; set; }
-
     public DateOnly? DocumentValidUpto { get; set; }
 
     public string? Remark { get; set; }
-
-    public int? ApprovalBy { get; set; }
 
     public DateTime? ApprovalDate { get; set; }
 
@@ -46,4 +42,8 @@ public partial class DocumentMaster
     public DateTime? UpdatedAt { get; set; }
 
     public Guid? UpdatedBy { get; set; }
+
+    public Guid? ApprovalBy { get; set; }
+
+    public int CompanyId { get; set; }
 }

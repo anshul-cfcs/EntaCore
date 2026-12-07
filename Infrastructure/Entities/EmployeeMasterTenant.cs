@@ -17,7 +17,7 @@ public partial class EmployeeMasterTenant
 
     public string? FullName { get; set; }
 
-    public int? BranchId { get; set; }
+    public int? PlantId { get; set; }
 
     public int? DepartmentId { get; set; }
 

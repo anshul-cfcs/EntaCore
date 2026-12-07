@@ -79,6 +79,7 @@ namespace EntaCoreAPI.Extensions
             services.AddScoped<ISuperAdminTenantService, SuperAdminTenantService>();
             services.AddScoped<ISuperAdminTenantDbService, SuperAdminTenantDbService>();
             services.AddScoped<IDapperConnectionFactory, DapperConnectionFactory>();
+            services.AddScoped<ITenantDapperConnectionFactory, TenantDapperConnectionFactory>();
             services.AddScoped<IAuthenticateDbService, AuthenticateDbService>();
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<ITokenService, TokenService>();

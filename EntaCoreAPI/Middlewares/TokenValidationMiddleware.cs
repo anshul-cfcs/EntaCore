@@ -1,5 +1,6 @@
 ﻿using Application.Interfaces;
 using Domain.CommonModels;
+using Domain.Enums;
 using Domain.Exceptions;
 using Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
@@ -136,6 +137,17 @@ namespace EntaCoreAPI.Middlewares
                 if (userLogin.CurrentToken == null || !userLogin.CurrentToken.SequenceEqual(hashedTokenBytes))
                 {
                     await WriteUnauthorized(context, "Token is invalid or user has logged out.");
+                    return;
+                }
+
+                if (!int.TryParse(roleIdValue, out var tokenRoleId) || userLogin.RoleId != tokenRoleId)
+                {
+                    await WriteUnauthorized(context, "Your access has changed. Please sign in again.");
+                    return;
+                }
+                if (tokenRoleId != (int)LoginType.SuperAdmin && (!int.TryParse(TenantIdValue, out var tokenTenantId) || tokenTenantId <= 0 || userLogin.Employee.TenantId != tokenTenantId || userLogin.Employee.IsActive != true || userLogin.Employee.IsDeleted == true))
+                {
+                    await WriteUnauthorized(context, "Your tenant access has changed. Please sign in again.");
                     return;
                 }
             }

@@ -36,5 +36,52 @@ namespace Infrastructure.Helpers
             public const string DocumentDetail = "dbo.DocumentDetail";
             public const string DocumentInsUpdt = "dbo.DocumentInsUpdt";
         }
+        public static class Master
+        {
+            public const string CompanyList = "dbo.CompanyList";
+            public const string CompanyInsUpdt = "dbo.CompanyInsUpdt";
+            public const string CompanyDetail = "dbo.CompanyDetail";
+            public const string CompanyDelete = "dbo.CompanyDelete";
+
+            public const string PlantList = "dbo.PlantList";
+            public const string PlantInsUpdt = "dbo.PlantInsUpdt";
+            public const string PlantDetail = "dbo.PlantDetail";
+            public const string PlantDelete = "dbo.PlantDelete";
+
+            public const string DepartmentList = "dbo.DepartmentList";
+            public const string DepartmentInsUpdt = "dbo.DepartmentInsUpdt";
+            public const string DepartmentDetail = "dbo.DepartmentDetail";
+            public const string DepartmentDelete = "dbo.DepartmentDelete";
+
+            public const string DesignationList = "dbo.DesignationList";
+            public const string DesignationInsUpdt = "dbo.DesignationInsUpdt";
+            public const string DesignationDetail = "dbo.DesignationDetail";
+            public const string DesignationDelete = "dbo.DesignationDelete";
+
+            public const string DocumentTypeList = "dbo.DocumentTypeList";
+            public const string DocumentTypeInsUpdt = "dbo.DocumentTypeInsUpdt";
+            public const string DocumentTypeDetail = "dbo.DocumentTypeDetail";
+            public const string DocumentTypeDelete = "dbo.DocumentTypeDelete";
+
+            public const string DocumentCategoryList = "dbo.DocumentCategoryList";
+            public const string DocumentCategoryInsUpdt = "dbo.DocumentCategoryInsUpdt";
+            public const string DocumentCategoryDetail = "dbo.DocumentCategoryDetail";
+            public const string DocumentCategoryDelete = "dbo.DocumentCategoryDelete";
+
+            public const string DocumentSubCategoryList = "dbo.DocumentSubCategoryList";
+            public const string DocumentSubCategoryInsUpdt = "dbo.DocumentSubCategoryInsUpdt";
+            public const string DocumentSubCategoryDetail = "dbo.DocumentSubCategoryDetail";
+            public const string DocumentSubCategoryDelete = "dbo.DocumentSubCategoryDelete";
+
+            public const string DocumentSubCategoryLevel2List = "dbo.DocumentSubCategoryLevel2List";
+            public const string DocumentSubCategoryLevel2InsUpdt = "dbo.DocumentSubCategoryLevel2InsUpdt";
+            public const string DocumentSubCategoryLevel2Detail = "dbo.DocumentSubCategoryLevel2Detail";
+            public const string DocumentSubCategoryLevel2Delete = "dbo.DocumentSubCategoryLevel2Delete";
+
+            public const string PriorityList = "dbo.PriorityList";
+            public const string PriorityInsUpdt = "dbo.PriorityInsUpdt";
+            public const string PriorityDetail = "dbo.PriorityDetail";
+            public const string PriorityDelete = "dbo.PriorityDelete";
+        }
     }
 }

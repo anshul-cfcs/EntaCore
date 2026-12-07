@@ -17,13 +17,13 @@ namespace Infrastructure.Services.DMS
 {
     public class DocumentDbService : IDocumentDbService
     {
-        private readonly IDapperConnectionFactory _connectionFactory;
+        private readonly ITenantDapperConnectionFactory _connectionFactory;
         private readonly CoreDbContext _context;
         private readonly ITenantFolderService _TenantFolderService;
         private readonly ICurrentUserService _currentUserService;
         private readonly IFileStorageService _fileStorageService;
         private readonly FileUploadOptions _fileUploadOptions;
-        public DocumentDbService(IDapperConnectionFactory connectionFactory, CoreDbContext context, ITenantFolderService tenantFolderService, ICurrentUserService currentUserService, IFileStorageService fileStorageService, IOptions<FileUploadOptions> fileUploadOptions)
+        public DocumentDbService(ITenantDapperConnectionFactory connectionFactory, CoreDbContext context, ITenantFolderService tenantFolderService, ICurrentUserService currentUserService, IFileStorageService fileStorageService, IOptions<FileUploadOptions> fileUploadOptions)
         {
             _connectionFactory = connectionFactory;
             _context = context;
@@ -71,7 +71,7 @@ namespace Infrastructure.Services.DMS
             });
             parameters.Add("DocumentJson", JsonSerializer.Serialize(files), DbType.AnsiString, size: -1);
 
-            using var connection = _connectionFactory.CreateConnection();
+            using var connection = await _connectionFactory.CreateConnectionAsync();
 
             var DocumentID = Guid.Empty;
             try
@@ -90,7 +90,7 @@ namespace Infrastructure.Services.DMS
 
         public async Task<DocumentDetailResult?> GetDocumentDetailAsync(Guid DocumentID)
         {
-            using var connection = _connectionFactory.CreateConnection();
+            using var connection = await _connectionFactory.CreateConnectionAsync();
             return await connection.QuerySingleOrDefaultAsync<DocumentDetailResult>(StoredProcudures.Document.DocumentDetail, new { DocumentID }, commandType: CommandType.StoredProcedure);
         }
 
@@ -117,7 +117,7 @@ namespace Infrastructure.Services.DMS
                 UserEmployeeID = _currentUserService.GetEmployeeId()
             };
 
-            using var connection = _connectionFactory.CreateConnection();
+            using var connection = await _connectionFactory.CreateConnectionAsync();
             try
             {
                 using var results = await connection.QueryMultipleAsync(StoredProcudures.Document.DocumentList, parameters, commandType: CommandType.StoredProcedure);

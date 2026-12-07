@@ -262,6 +262,7 @@ public partial class TenantDbContext : DbContext
                 .HasMaxLength(200)
                 .IsUnicode(false);
             entity.Property(e => e.CategoryId).HasColumnName("CategoryID");
+            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CreatedAt).HasColumnType("datetime");
             entity.Property(e => e.DepartmentId).HasColumnName("DepartmentID");
             entity.Property(e => e.DocumentName)
@@ -314,7 +315,6 @@ public partial class TenantDbContext : DbContext
             entity.Property(e => e.AadharNo)
                 .HasMaxLength(100)
                 .IsUnicode(false);
-            entity.Property(e => e.BranchId).HasColumnName("BranchID");
             entity.Property(e => e.CareOfPersonName)
                 .HasMaxLength(300)
                 .IsUnicode(false);
@@ -357,6 +357,7 @@ public partial class TenantDbContext : DbContext
                 .HasMaxLength(200)
                 .IsUnicode(false)
                 .HasColumnName("PFNO");
+            entity.Property(e => e.PlantId).HasColumnName("PlantID");
             entity.Property(e => e.ProfilePhoto)
                 .HasMaxLength(500)
                 .IsUnicode(false);

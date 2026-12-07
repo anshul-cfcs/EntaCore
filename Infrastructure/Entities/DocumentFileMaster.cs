@@ -15,8 +15,6 @@ public partial class DocumentFileMaster
 
     public string OriginalFileName { get; set; } = null!;
 
-    public DateOnly? ValidFrom { get; set; }
-
     public DateOnly? ValidUpto { get; set; }
 
     public int? OrderNo { get; set; }
@@ -24,8 +22,6 @@ public partial class DocumentFileMaster
     public decimal? FileSize { get; set; }
 
     public short? FileVersion { get; set; }
-
-    public long? ApprovalBy { get; set; }
 
     public DateTime? ApprovalDate { get; set; }
 
@@ -42,4 +38,6 @@ public partial class DocumentFileMaster
     public DateTime? UpdatedAt { get; set; }
 
     public Guid? UpdatedBy { get; set; }
+
+    public Guid? ApprovalBy { get; set; }
 }
