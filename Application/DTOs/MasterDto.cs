@@ -18,7 +18,6 @@ namespace Application.DTOs
         public string CompanyName { get; set; } = string.Empty;
         public bool IsActive { get; set; }
     }
-
     public class CompanyInsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -64,7 +63,6 @@ namespace Application.DTOs
         public byte FinancialYearStartMonth { get; set; } = 4;
         public bool IsActive { get; set; } = true;
     }
-
     public class CompanyDetail : CompanyList
     {
         public string? CompanyLogo { get; set; }
@@ -91,7 +89,6 @@ namespace Application.DTOs
         [Range(1, int.MaxValue)]
         public int? CompanyID { get; set; }
     }
-
     public class PlantListResult
     {
         public int PlantID { get; set; }
@@ -99,7 +96,6 @@ namespace Application.DTOs
         public int CompanyID { get; set; }
         public bool IsActive { get; set; }
     }
-
     public class PlantInsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -122,7 +118,6 @@ namespace Application.DTOs
         public string? PlantManagerName { get; set; }
         public bool IsActive { get; set; } = true;
     }
-
     public class PlantDetail : PlantListResult
     {
         public int? ZoneID { get; set; }
@@ -142,7 +137,6 @@ namespace Application.DTOs
         public string? DepartmentName { get; set; }
         public bool? Active { get; set; }
     }
-
     public class DepartmentInsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -153,7 +147,6 @@ namespace Application.DTOs
         public bool? LockedDoc { get; set; }
         public bool? Active { get; set; } = true;
     }
-
     public class DepartmentDetail : DepartmentList
     {
         public bool? LockedDoc { get; set; }
@@ -166,7 +159,6 @@ namespace Application.DTOs
         public string DesignationName { get; set; } = string.Empty;
         public bool Active { get; set; }
     }
-
     public class DesignationInsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -176,7 +168,6 @@ namespace Application.DTOs
         public string DesignationName { get; set; } = string.Empty;
         public bool Active { get; set; } = true;
     }
-
     public class DesignationDetail : DesignationList
     {
     }
@@ -188,7 +179,6 @@ namespace Application.DTOs
         public string DocTypeName { get; set; } = string.Empty;
         public bool IsActive { get; set; }
     }
-
     public class DocumentTypeInsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -199,7 +189,6 @@ namespace Application.DTOs
         public bool IsDefault { get; set; }
         public bool IsActive { get; set; } = true;
     }
-
     public class DocumentTypeDetail : DocumentTypeList
     {
         public bool IsDefault { get; set; }
@@ -213,7 +202,6 @@ namespace Application.DTOs
         public bool Active { get; set; }
         public int OrderNo { get; set; }
     }
-
     public class DocumentCategoryInsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -227,7 +215,6 @@ namespace Application.DTOs
         public int OrderNo { get; set; }
         public bool Active { get; set; } = true;
     }
-
     public class DocumentCategoryDetail : DocumentCategoryList
     {
         public string? Remark { get; set; }
@@ -241,7 +228,6 @@ namespace Application.DTOs
         [Range(1, int.MaxValue)]
         public int? CategoryID { get; set; }
     }
-
     public class DocumentSubCategoryListResult
     {
         public int SubCatID { get; set; }
@@ -250,7 +236,6 @@ namespace Application.DTOs
         public bool Active { get; set; }
         public int? OrderNo { get; set; }
     }
-
     public class DocumentSubCategoryInsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -267,7 +252,6 @@ namespace Application.DTOs
         public int? OrderNo { get; set; }
         public bool Active { get; set; } = true;
     }
-
     public class DocumentSubCategoryDetail : DocumentSubCategoryListResult
     {
         public string? Remark { get; set; }
@@ -281,7 +265,6 @@ namespace Application.DTOs
         [Range(1, int.MaxValue)]
         public int? SubCatID { get; set; }
     }
-
     public class DocumentSubCategoryLevel2ListResult
     {
         public int SubCatID2 { get; set; }
@@ -290,7 +273,6 @@ namespace Application.DTOs
         public bool Active { get; set; }
         public int? OrderNo { get; set; }
     }
-
     public class DocumentSubCategoryLevel2InsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -307,7 +289,6 @@ namespace Application.DTOs
         public int? OrderNo { get; set; }
         public bool Active { get; set; } = true;
     }
-
     public class DocumentSubCategoryLevel2Detail : DocumentSubCategoryLevel2ListResult
     {
         public string? Remark { get; set; }
@@ -322,7 +303,6 @@ namespace Application.DTOs
         public string PriorityName { get; set; } = string.Empty;
         public int? OrderNo { get; set; }
     }
-
     public class PriorityInsUpdt
     {
         [Range(0, int.MaxValue)]
@@ -335,7 +315,6 @@ namespace Application.DTOs
         public string? PriorityHTML { get; set; }
         public int? OrderNo { get; set; }
     }
-
     public class PriorityDetail : PriorityList
     {
         public string? PriorityHTML { get; set; }

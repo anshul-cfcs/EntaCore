@@ -120,8 +120,8 @@ namespace EntaCoreAPI.Controllers
                 return StatusCode(ex.StatusCode, new { message = ex.Message });
             }
         }
-        [HttpGet("MailConfigDetail/{mailConfigId:int}")]
-        public async Task<IActionResult> MailConfigDetail(int mailConfigId)
+        [HttpGet("MailConfigDetail/{mailConfigId:guid}")]
+        public async Task<IActionResult> MailConfigDetail(Guid mailConfigId)
         {
             try
             {

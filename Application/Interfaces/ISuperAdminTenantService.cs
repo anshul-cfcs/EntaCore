@@ -19,6 +19,6 @@ namespace Application.Interfaces
         //------------------------ Mail Config ----------------------------
         Task<ResponseJson> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request);
         Task<ResponseJson> MailConfigListAsync(MailConfigListRequest filter);
-        Task<ResponseJson> MailConfigDetailAsync(int mailConfigId);
+        Task<ResponseJson> MailConfigDetailAsync(Guid mailConfigId);
     }
 }

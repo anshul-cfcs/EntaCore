@@ -31,7 +31,6 @@
         public int TenantId { get; set; }
         public string TenantName { get; set; } = string.Empty;
         public string SenderMailId { get; set; } = string.Empty;
-        public string SenderPasswordHash { get; set; } = string.Empty;
         public string Smtpserver { get; set; } = string.Empty;
         public int Smtpport { get; set; }
         public bool SslMode { get; set; }
@@ -45,7 +44,6 @@
         public int TenantId { get; set; }
         public string TenantName { get; set; } = string.Empty;
         public string SenderMailId { get; set; } = string.Empty;
-        public string SenderPasswordHash { get; set; } = string.Empty;
         public string Smtpserver { get; set; } = string.Empty;
         public int Smtpport { get; set; }
         public bool SslMode { get; set; }

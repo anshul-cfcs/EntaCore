@@ -29,7 +29,7 @@ namespace Application.DTOs.DMS
     }
     public class DocumentListResult
     {
-        public int DocumentID { get; set; }
+        public Guid DocumentID { get; set; }
         public string DocumentName { get; set; } = string.Empty;
         public string CompanyName { get; set; } = string.Empty;
         public string PlantName { get; set; } = string.Empty;
@@ -86,7 +86,7 @@ namespace Application.DTOs.DMS
     }
     public class DocumentDetailResult
     {
-        public int DocumentID { get; set; }
+        public Guid DocumentID { get; set; }
         public string DocumentName { get; set; } = string.Empty;
         public string CompanyName { get; set; } = string.Empty;
         public string PlantName { get; set; } = string.Empty;

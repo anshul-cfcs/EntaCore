@@ -30,6 +30,8 @@ namespace Application.Services
         //-------------------------------------------- Tenant ------------------------------------------------ 
         public async Task<PagingMeta> GetTenantListAsync(TenantFilters filter)
         {
+            RequireSuperAdmin();
+
             filter.PageNo = Math.Max(filter.PageNo, 1);
             filter.PageSize = filter.PageSize > 0 ? filter.PageSize : 10;
 
@@ -41,6 +43,8 @@ namespace Application.Services
         }
         public async Task<ResponseJson> GetTenantDetailAsync(int TenantID)
         {
+            RequireSuperAdmin();
+
             if (TenantID <= 0) throw new AppException("Invalid TenantID.");
 
             var result = await _dbService.GetTenantDetailAsync(TenantID);
@@ -50,6 +54,8 @@ namespace Application.Services
         }
         public async Task<ResponseJson> CreateTenantAsync(TenantInsUpdtRequest request)
         {
+            RequireSuperAdmin();
+
             ValidateCommon(request);
             ValidateCreate(request);
 
@@ -62,6 +68,8 @@ namespace Application.Services
         }
         public async Task<ResponseJson> UpdateTenantAsync(TenantInsUpdtRequest request)
         {
+            RequireSuperAdmin();
+
             ValidateCommon(request);
 
             var updatedByUserLoginId = _currentUserService.GetUserLoginId();
@@ -71,6 +79,13 @@ namespace Application.Services
 
             return new ResponseJson(new Meta(1, "Tenant Updated successfully"), new { TenantID = TenantId });
         }
+
+        private void RequireSuperAdmin()
+        {
+            if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin)
+                throw new AppException("You are not authorized to access this.", 403);
+        }
+
         private static void ValidateCommon(TenantInsUpdtRequest request)
         {
             if (request == null) throw new AppException("Request cannot be null.");
@@ -198,14 +213,14 @@ namespace Application.Services
             return new ResponseJson(new Meta(1, result.Any() ? "Success" : "Data Not Found"), result);
         }
 
-        public async Task<ResponseJson> MailConfigDetailAsync(int mailConfigId)
+        public async Task<ResponseJson> MailConfigDetailAsync(Guid mailConfigId)
         {
             if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin)
                 throw new AppException("You are not authorized to access this.", 403);
 
-            if (mailConfigId <= 0) throw new AppException("Invalid ConfigID.");
+            if (mailConfigId == Guid.Empty) throw new AppException("Invalid ConfigID.");
 
-            var result = await _dbService.GetMailConfigDetailAsnc(mailConfigId);
+            var result = await _dbService.GetMailConfigDetailAsync(mailConfigId);
 
             if (result == null) throw new AppException("Configuration not found.");
             return new ResponseJson(new Meta(1, "Success"), result);

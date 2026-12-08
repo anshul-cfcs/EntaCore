@@ -1,6 +1,5 @@
 ﻿using Application.DTOs;
 using Application.Interfaces;
-using Application.Services;
 using Domain.CommonModels;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
@@ -21,85 +20,48 @@ namespace EntaCoreAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
-        {
-            try
-            {
-                return Ok(await _accountService.Login(request));
-            }
-            catch (AppException ex) when (ex.StatusCode == StatusCodes.Status401Unauthorized)
-            {
-                return Unauthorized(new ResponseJson(new Meta(ex.StatusCode, ex.Message)));
-            }
-        }
+        public Task<IActionResult> Login([FromBody] LoginRequest request)
+            => ExecuteAsync(() => _accountService.Login(request));
 
         [AllowAnonymous]
         [HttpPost("verify-login-otp")]
-        public async Task<IActionResult> VerifyLoginOtp([FromBody] VerifyLoginOTPRequest request)
-        {
-            try
-            {
-                return Ok(await _accountService.VerifyLoginOtp(request));
-            }
-            catch (AppException ex) when (ex.StatusCode == StatusCodes.Status401Unauthorized)
-            {
-                return Unauthorized(new ResponseJson(new Meta(ex.StatusCode, ex.Message)));
-            }
-        }
+        public Task<IActionResult> VerifyLoginOtp([FromBody] VerifyLoginOTPRequest request)
+            => ExecuteAsync(() => _accountService.VerifyLoginOtp(request));
 
         [AllowAnonymous]
         [HttpPost("forgot-password")]
-        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
-        {
-            try
-            {
-                return Ok(await _accountService.ForgotPassword(request));
-            }
-            catch (AppException ex) when (ex.StatusCode == StatusCodes.Status401Unauthorized)
-            {
-                return Unauthorized(new ResponseJson(new Meta(ex.StatusCode, ex.Message)));
-            }
-        }
+        public Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
+            => ExecuteAsync(() => _accountService.ForgotPassword(request));
 
         [AllowAnonymous]
         [HttpPost("reset-password")]
-        public async Task<IActionResult> ChangePassword([FromHeader] string Authorization, [FromBody] ChangePasswordRequest request)
-        {
-            try
-            {
-                return Ok(await _accountService.ChangePassword(request));
-            }
-            catch (AppException ex) when (ex.StatusCode == StatusCodes.Status401Unauthorized)
-            {
-                return Unauthorized(new ResponseJson(new Meta(ex.StatusCode, ex.Message)));
-            }
-        }
+        public Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+            => ExecuteAsync(() => _accountService.ResetPassword(request));
+
+        [Authorize]
+        [HttpPost("change-password")]
+        public Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+            => ExecuteAsync(() => _accountService.ChangePassword(request));
 
         [AllowAnonymous]
         [HttpPost("login-otp-regenerate")]
-        public async Task<IActionResult> LoginOtpRegenerate([FromBody] LoginOTPRegenerateRequest request)
-        {
-            try
-            {
-                return Ok(await _accountService.LoginOtpRegenerate(request));
-            }
-            catch (AppException ex) when (ex.StatusCode == StatusCodes.Status401Unauthorized)
-            {
-                return Unauthorized(new ResponseJson(new Meta(ex.StatusCode, ex.Message)));
-            }
-        }
+        public Task<IActionResult> LoginOtpRegenerate([FromBody] LoginOTPRegenerateRequest request)
+            => ExecuteAsync(() => _accountService.LoginOtpRegenerate(request));
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost("logout")]
-        public async Task<IActionResult> Logout([FromHeader] string Authorization)
+        public Task<IActionResult> Logout()
+            => ExecuteAsync(_accountService.LogoutAsync);
+
+        private async Task<IActionResult> ExecuteAsync(Func<Task<ResponseJson>> action)
         {
             try
             {
-                return Ok(await _accountService.LogoutAsync());
+                return Ok(await action());
             }
-            catch (AppException ex) when (ex.StatusCode == StatusCodes.Status401Unauthorized)
+            catch (AppException ex)
             {
-                return Unauthorized(new ResponseJson(new Meta(ex.StatusCode, ex.Message)));
+                return StatusCode(ex.StatusCode, new ResponseJson(new Meta(ex.StatusCode, ex.Message)));
             }
         }
     }

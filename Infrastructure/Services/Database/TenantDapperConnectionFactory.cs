@@ -71,7 +71,7 @@ namespace Infrastructure.Services.Database
                 UserID = config.UserId,
                 Password = _encryptionService.DecryptFromString(config.Pwd),
                 Encrypt = true,
-                TrustServerCertificate = (bool)config.ServerCertificate,
+                TrustServerCertificate = config.ServerCertificate ?? false,
                 PersistSecurityInfo = false
             }.ConnectionString;
         }

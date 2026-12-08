@@ -18,6 +18,6 @@ namespace Application.Interfaces.Database
         //------------------------ Tenant Mail Configuration ---------------------------- 
         Task<Guid> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request, long LoginUserId);
         Task<List<MailConfigListResultDto>> GetMailConfigListAsync(int TenantId);
-        Task<MailConfigDetailDto> GetMailConfigDetailAsnc(int mailConfigID);
+        Task<MailConfigDetailDto?> GetMailConfigDetailAsync(Guid mailConfigID);
     }
 }

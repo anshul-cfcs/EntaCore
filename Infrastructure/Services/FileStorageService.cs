@@ -1,9 +1,10 @@
 ﻿using Application.Interfaces;
 using Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Services
 {
-    public class FileStorageService : IFileStorageService
+    public class FileStorageService(ILogger<FileStorageService> logger) : IFileStorageService
     {
         public async Task<string> UploadBase64FileAsync(string base64File, string folderPath, string[] allowedExtensions, double maxFileSizeInMb)
         {
@@ -28,7 +29,26 @@ namespace Infrastructure.Services
             var fileName = $"{DateTime.UtcNow:yyyyMMddHHmmssfff}_{Guid.NewGuid():N}.{fileExtension}";
             var filePath = Path.Combine(folderPath, fileName);
 
-            await File.WriteAllBytesAsync(filePath, fileBytes);
+            var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                bufferSize: 4096, useAsync: true);
+            try
+            {
+                await using (stream)
+                    await stream.WriteAsync(fileBytes);
+            }
+            catch
+            {
+                try
+                {
+                    File.Delete(filePath);
+                }
+                catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+                {
+                    logger.LogWarning(cleanupError, "Could not remove partial upload {Path}.", filePath);
+                }
+
+                throw;
+            }
 
             return fileName;
         }

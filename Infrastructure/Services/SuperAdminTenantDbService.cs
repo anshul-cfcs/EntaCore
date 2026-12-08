@@ -344,7 +344,7 @@ namespace Infrastructure.Services
                 throw new AppException(ex.Message, statusCode: 401);
             }
         }
-        public async Task<MailConfigDetailDto> GetMailConfigDetailAsnc(int mailConfigID)
+        public async Task<MailConfigDetailDto?> GetMailConfigDetailAsync(Guid mailConfigID)
         {
             using var connection = _connectionFactory.CreateConnection();
             return await connection.QuerySingleOrDefaultAsync<MailConfigDetailDto>(StoredProcudures.SuperAdmin.MailConfigDetail, new { mailConfigID }, commandType: CommandType.StoredProcedure);

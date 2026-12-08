@@ -29,31 +29,25 @@ namespace Application.Services
         {
             var result = await _authenticationDbService.LoginAsync(request);
 
-            if (result == null || result is null) throw new AppException("Invalid username or password.", statusCode: 401);
-
-            var authCode = result.AuthCode;
+            if (result is null) throw new AppException("Invalid username or password.", statusCode: 401);
 
             var access = await ValidateTenantAccessAsync(result.TenantID, result.RoleID);
 
-            if (string.IsNullOrWhiteSpace(authCode))
-                throw new InvalidOperationException("Login did not return a session ID.");
-
-            // If OTP flow is enabled
             if (result.IsTwoFactorAuth)
             {
-                if (result.OTPKey.HasValue)
-                {
-                    await _accountMailService.SendLoginOtpAsync(result);
+                if (result.OTPKey is not Guid otpKey || otpKey == Guid.Empty)
+                    throw new AppException("Unable to start two-factor authentication.", statusCode: 401);
 
-                    return new ResponseJson(
-                        new Meta(1, $"OTP sent on {MaskEmail(result.EmailID)}, please verify to continue."),
-                        new
-                        {
-                            IsAuthValue = true,
-                            OTPKey = result.OTPKey
-                        });
-                }
+                await _accountMailService.SendLoginOtpAsync(result);
+
+                return new ResponseJson(
+                    new Meta(1, $"OTP sent on {MaskEmail(result.EmailID)}, please verify to continue."),
+                    new { IsAuthValue = true, OTPKey = otpKey });
             }
+
+            var authCode = result.AuthCode;
+            if (string.IsNullOrWhiteSpace(authCode))
+                throw new InvalidOperationException("Login did not return a session ID.");
 
             var tokenPayload = new LoginTokenDetail
             {
