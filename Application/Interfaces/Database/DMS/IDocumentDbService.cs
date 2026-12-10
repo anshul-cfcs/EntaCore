@@ -8,5 +8,12 @@ namespace Application.Interfaces.Database.DMS
         Task<PagedResult<DocumentListResult>> GetDocumentListAsync(DocumentListRequest request);
         Task<DocumentDetailResult?> GetDocumentDetailAsync(Guid DocumentID);
         Task<Guid> DocumentInsUpdtAsync(DocumentInsUpdtRequest request, IReadOnlyList<DocumentFileJson> files);
+
+        Task<Guid> DocumentAccessLogUpdtAsync(DocumentAccessLogUpdtRequest request, string? ipAddress);
+        Task<PagedResult<DocumentAccessLogListResult>> GetDocumentAccessLogListAsync(DocumentAccessLogListRequest request);
+
+        Task<PagedResult<ImprovementListResult>> GetImprovementListAsync(ImprovementListRequest request);
+        Task<ImprovementDetailResult?> GetImprovementDetailAsync(Guid ImprovementID);
+        Task<Guid> ImprovementInsUpdtAsync(ImprovementInsUpdtRequest request);
     }
 }

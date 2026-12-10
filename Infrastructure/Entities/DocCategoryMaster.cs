@@ -15,7 +15,7 @@ public partial class DocCategoryMaster
 
     public bool Active { get; set; }
 
-    public int? AddBy { get; set; }
-
     public DateTime? AddDate { get; set; }
+
+    public Guid? AddBy { get; set; }
 }

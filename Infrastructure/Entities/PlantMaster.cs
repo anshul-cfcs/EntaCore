@@ -21,15 +21,15 @@ public partial class PlantMaster
 
     public DateTime CreatedAt { get; set; }
 
-    public long? CreatedBy { get; set; }
-
     public DateTime? UpdatedAt { get; set; }
-
-    public long? UpdatedBy { get; set; }
 
     public bool IsActive { get; set; }
 
     public bool IsDeleted { get; set; }
+
+    public Guid? CreatedBy { get; set; }
+
+    public Guid? UpdatedBy { get; set; }
 
     public virtual ZoneMaster? Zone { get; set; }
 }

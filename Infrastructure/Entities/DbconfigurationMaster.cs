@@ -7,6 +7,8 @@ public partial class DbconfigurationMaster
 {
     public Guid DbconfigurationId { get; set; }
 
+    public int? TenantId { get; set; }
+
     public string? ServerName { get; set; }
 
     public string? Dbname { get; set; }
@@ -28,8 +30,6 @@ public partial class DbconfigurationMaster
     public DateTime? UpdatedAt { get; set; }
 
     public Guid? UpdatedBy { get; set; }
-
-    public int? TenantId { get; set; }
 
     public virtual TenantMaster? Tenant { get; set; }
 }

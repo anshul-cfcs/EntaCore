@@ -110,7 +110,7 @@ public partial class CoreDbContext : DbContext
 
         modelBuilder.Entity<DbconfigurationMaster>(entity =>
         {
-            entity.HasKey(e => e.DbconfigurationId).HasName("PK__DBConfig__E7C2640CC1ECC1B8");
+            entity.HasKey(e => e.DbconfigurationId).HasName("PK__DBConfig__E7C2640C2304B0B2");
 
             entity.ToTable("DBConfigurationMaster");
 
@@ -121,19 +121,19 @@ public partial class CoreDbContext : DbContext
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
             entity.Property(e => e.Dbname)
-                .HasMaxLength(100)
+                .HasMaxLength(1000)
                 .IsUnicode(false)
                 .HasColumnName("DBName");
             entity.Property(e => e.Pwd)
-                .HasMaxLength(100)
+                .HasMaxLength(2000)
                 .IsUnicode(false);
             entity.Property(e => e.ServerName)
-                .HasMaxLength(100)
+                .HasMaxLength(1000)
                 .IsUnicode(false);
             entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
             entity.Property(e => e.UserId)
-                .HasMaxLength(100)
+                .HasMaxLength(1000)
                 .IsUnicode(false)
                 .HasColumnName("UserID");
 

@@ -17,7 +17,7 @@ public partial class DocSubCategoryMasterLevel2
 
     public bool Active { get; set; }
 
-    public long? AddBy { get; set; }
-
     public DateTime? AddDate { get; set; }
+
+    public Guid? AddBy { get; set; }
 }

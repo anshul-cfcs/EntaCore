@@ -25,6 +25,8 @@ public partial class ImprovementMaster
 
     public bool? IsActive { get; set; }
 
+    public int? Status { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public Guid CreatedBy { get; set; }

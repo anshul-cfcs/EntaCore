@@ -52,6 +52,10 @@ public partial class TenantDbContext : DbContext
 
     public virtual DbSet<StatusMaster> StatusMasters { get; set; }
 
+    public virtual DbSet<TenantCountryMaster> TenantCountryMasters { get; set; }
+
+    public virtual DbSet<TenantStateMaster> TenantStateMasters { get; set; }
+
     public virtual DbSet<WorkAssignmentMaster> WorkAssignmentMasters { get; set; }
 
     public virtual DbSet<WorkStatusMaster> WorkStatusMasters { get; set; }
@@ -406,6 +410,7 @@ public partial class TenantDbContext : DbContext
             entity.Property(e => e.OriginalFileName)
                 .HasMaxLength(100)
                 .IsUnicode(false);
+            entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<ImprovementMaster>(entity =>
@@ -421,10 +426,10 @@ public partial class TenantDbContext : DbContext
             entity.Property(e => e.CreatedAt).HasColumnType("datetime");
             entity.Property(e => e.DepartmentId).HasColumnName("DepartmentID");
             entity.Property(e => e.Description)
-                .HasMaxLength(250)
+                .HasMaxLength(2500)
                 .IsUnicode(false);
             entity.Property(e => e.ImprovementTitle)
-                .HasMaxLength(100)
+                .HasMaxLength(1000)
                 .IsUnicode(false);
             entity.Property(e => e.IsLock).HasDefaultValue(false, "DF_ImprovementMaster_IsLock");
             entity.Property(e => e.LockDate).HasColumnType("datetime");
@@ -542,6 +547,48 @@ public partial class TenantDbContext : DbContext
                 .HasMaxLength(100)
                 .HasColumnName("StatusHTML");
             entity.Property(e => e.StatusName).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<TenantCountryMaster>(entity =>
+        {
+            entity.HasKey(e => e.CountryId);
+
+            entity.ToTable("Tenant_CountryMaster");
+
+            entity.Property(e => e.CountryId).HasColumnName("CountryID");
+            entity.Property(e => e.CountryCode)
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.CountryName).HasMaxLength(150);
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("(getdate())", "DF__CountryMa__Creat__69C6B1F5")
+                .HasColumnType("datetime");
+            entity.Property(e => e.IsActive).HasDefaultValue(true, "DF__CountryMa__IsAct__67DE6983");
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
+            entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<TenantStateMaster>(entity =>
+        {
+            entity.HasKey(e => e.StateId);
+
+            entity.ToTable("Tenant_StateMaster");
+
+            entity.Property(e => e.StateId).HasColumnName("StateID");
+            entity.Property(e => e.CountryId).HasColumnName("CountryID");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("(getdate())", "DF__StateMast__Creat__6E8B6712")
+                .HasColumnType("datetime");
+            entity.Property(e => e.IsActive).HasDefaultValue(true, "DF__StateMast__IsAct__6CA31EA0");
+            entity.Property(e => e.StateCode)
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.StateName).HasMaxLength(150);
+            entity.Property(e => e.StateShortCode)
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.TenantId).HasColumnName("TenantID");
+            entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<WorkAssignmentMaster>(entity =>

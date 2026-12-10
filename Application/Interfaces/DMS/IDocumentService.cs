@@ -10,5 +10,12 @@ namespace Application.Interfaces.DMS
         Task<PagingMeta> GetDocumentListAsync(DocumentListRequest request);
         Task<ResponseJson> GetDocumentDetailAsync(Guid DocumentID);
         Task<ResponseJson> DocumentInsUpdtAsync(DocumentInsUpdtRequest request, IReadOnlyList<DocumentFileJson> files);
+
+        Task<ResponseJson> DocumentAccessLogUpdtAsync(DocumentAccessLogUpdtRequest request, string? ipAddress);
+        Task<PagingMeta> GetDocumentAccessLogListAsync(DocumentAccessLogListRequest request);
+
+        Task<PagingMeta> GetImprovementListAsync(ImprovementListRequest request);
+        Task<ResponseJson> GetImprovementDetailAsync(Guid ImprovementID);
+        Task<ResponseJson> ImprovementInsUpdtAsync(ImprovementInsUpdtRequest request);
     }
 }

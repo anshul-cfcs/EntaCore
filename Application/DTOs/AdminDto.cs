@@ -35,7 +35,6 @@ namespace Application.DTOs
     }
     public class AdminInsUpdtRequestDto
     {
-        public Guid EmployeeId { get; set; }
         public int TenantId { get; set; }
         public int UserID { get; set; }
         public string FirstName { get; set; } = string.Empty;

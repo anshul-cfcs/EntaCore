@@ -24,4 +24,8 @@ public partial class ImprovementFileDetail
     public DateTime? DeletedAt { get; set; }
 
     public Guid? DeletedBy { get; set; }
+
+    public Guid? UpdatedBy { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
 }

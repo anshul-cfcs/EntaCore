@@ -28,13 +28,17 @@ namespace Infrastructure.Helpers
             public const string UserResetPassword = "dbo.UserResetPassword";
             public const string UserPasswordUpdate = "dbo.UserPasswordUpdate";
             public const string LoginOTPRegenerate = "dbo.LoginOTPRegenerate";
-            public const string GenerateSetPasswordLink = "dbo.GenerateSetPasswordLink";
+            public const string GenerateSetPasswordLink = "dbo.UserGenerateSetPasswordLink";
         }
         public static class Document
         {
             public const string DocumentList = "dbo.DocumentList";
             public const string DocumentDetail = "dbo.DocumentDetail";
             public const string DocumentInsUpdt = "dbo.DocumentInsUpdt";
+
+            public const string ImprovementList = "dbo.ImprovementList";
+            public const string ImprovementDetail = "dbo.ImprovementDetail";
+            public const string ImprovementInsUpdt = "dbo.ImprovementInsUpdt";
         }
         public static class Master
         {

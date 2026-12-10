@@ -12,6 +12,19 @@ namespace Application.DTOs
     }
 
     //===================================
+    public class UserList
+    {
+        
+    }
+    public class UserInsUpdt
+    {
+        
+    }
+    public class UserDetail : UserList
+    {
+        
+    }
+    //===================================
     public class CompanyList
     {
         public int CompanyID { get; set; }

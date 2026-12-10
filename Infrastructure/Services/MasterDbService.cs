@@ -13,11 +13,13 @@ namespace Infrastructure.Services
     public class MasterDbService : IMasterDbService
     {
         private readonly ITenantDapperConnectionFactory _connectionFactory;
+        private readonly IDapperConnectionFactory _coreConnectionFactory;
         private readonly ICurrentUserService _currentUserService;
 
-        public MasterDbService(ITenantDapperConnectionFactory connectionFactory, ICurrentUserService currentUserService)
+        public MasterDbService(ITenantDapperConnectionFactory connectionFactory, IDapperConnectionFactory coreConnectionFactory, ICurrentUserService currentUserService)
         {
             _connectionFactory = connectionFactory;
+            _coreConnectionFactory = coreConnectionFactory;
             _currentUserService = currentUserService;
         }
 

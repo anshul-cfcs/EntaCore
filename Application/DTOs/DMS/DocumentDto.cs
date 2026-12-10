@@ -7,6 +7,8 @@ namespace Application.DTOs.DMS
     public class DocumentDto
     {
     }
+
+
     public class DocumentListRequest
     {
         public int CompanyID { get; set; }
@@ -88,11 +90,17 @@ namespace Application.DTOs.DMS
     {
         public Guid DocumentID { get; set; }
         public string DocumentName { get; set; } = string.Empty;
+        public int CompanyID { get; set; }
         public string CompanyName { get; set; } = string.Empty;
+        public int PlantID { get; set; }
         public string PlantName { get; set; } = string.Empty;
+        public int DepartmentID { get; set; }
         public string DepartmentName { get; set; } = string.Empty;
+        public int CategoryID { get; set; }
         public string CategoryName { get; set; } = string.Empty;
+        public int? SubCatID { get; set; }
         public string SubCatName { get; set; } = string.Empty;
+        public int? SubCatID2 { get; set; }
         public string SubCatName2 { get; set; } = string.Empty;
         public string DocumentValidUpto { get; set; } = string.Empty;
         public string Remark { get; set; } = string.Empty;
@@ -101,22 +109,165 @@ namespace Application.DTOs.DMS
         public string ApprovalRemark { get; set; } = string.Empty;
         public string DocumentVersion { get; set; } = string.Empty;
         public string FileCount { get; set; } = string.Empty;
+        public int? Status { get; set; }
+        public bool IsActive { get; set; }
         public string StatusName { get; set; } = string.Empty;
         public string StatusHTML { get; set; } = string.Empty;
         public string CreatedByName { get; set; } = string.Empty;
         public string UpdatedByName { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public List<DocumentFileDetailResult> Files { get; set; } = new();
+    }
+    public class DocumentFileDetailResult
+    {
+        public Guid DocumentID { get; set; }
+        public Guid FileID { get; set; }
+        public string DocTypeName { get; set; } = string.Empty;
+        public string FileName { get; set; } = string.Empty;
+        public string OriginalFileName { get; set; } = string.Empty;
+        public DateTime? ValidUpto { get; set; }
+        public decimal? FileSize { get; set; }
+        public short? FileVersion { get; set; }
+        public string? ApprovalByName { get; set; }
+        public DateTime? ApprovalDate { get; set; }
+        public string? ApprovalRemark { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string? CreatedByName { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? UpdatedByName { get; set; }
+        public bool IsActive { get; set; }
+        public int? Status { get; set; }
+        public string? StatusName { get; set; }
+        public string? StatusHTML { get; set; }
     }
 
+    public class DocumentAccessLogUpdtRequest
+    {
+        public Guid DocumentID { get; set; }
+        public Guid FileID { get; set; }
+    }
+
+    public class DocumentAccessLogListRequest
+    {
+        public int CompanyID { get; set; }
+        public int PlantID { get; set; }
+        public int DepartmentID { get; set; }
+        public int DocTypeID { get; set; }
+        public int CategoryID { get; set; }
+        public int PageNo { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
+        public string? SortColumnName { get; set; }
+        public bool SortDirection { get; set; }
+    }
+
+    public class DocumentAccessLogListResult
+    {
+        public Guid AccessLogID { get; set; }
+        public Guid FileID { get; set; }
+        public string FileName { get; set; } = string.Empty;
+        public string OriginalFileName { get; set; } = string.Empty;
+        public string? IP { get; set; }
+        public Guid DocumentID { get; set; }
+        public string DocumentName { get; set; } = string.Empty;
+        public string CompanyName { get; set; } = string.Empty;
+        public string PlantName { get; set; } = string.Empty;
+        public string? DepartmentName { get; set; }
+        public string? CategoryName { get; set; }
+        public DateTime? ApprovalDate { get; set; }
+        public string? ApprovalRemark { get; set; }
+        public short? DocumentVersion { get; set; }
+        public short? FileCount { get; set; }
+        public int? Status { get; set; }
+        public string? StatusName { get; set; }
+        public string? StatusHTML { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public string? AccessByName { get; set; }
+    }
 
     public class ImprovementListRequest
     {
-        
+        public int CompanyID { get; set; }
+        public int PlantID { get; set; }
+        public int DepartmentID { get; set; }
+        public DateOnly UploadFrom { get; set; } = DateOnly.MinValue;
+        public DateOnly UploadUpto { get; set; } = DateOnly.MaxValue;
+        public Guid UploadByID { get; set; }
+        public int IsLock { get; set; } = 2;
+        public string? SearchString { get; set; }
+        public int PageNo { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
+        public string? SortColumnName { get; set; }
+        public bool SortDirection { get; set; }
     }
     public class ImprovementListResult
     {
-        
+        public Guid ImprovementID { get; set; }
+        public string? ImprovementTitle { get; set; }
+        public int CompanyID { get; set; }
+        public string CompanyName { get; set; } = string.Empty;
+        public int PlantID { get; set; }
+        public string PlantName { get; set; } = string.Empty;
+        public int? DepartmentID { get; set; }
+        public string? DepartmentName { get; set; }
+        public bool IsActive { get; set; }
+        public bool? IsLock { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string? CreatedByName { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? UpdatedByName { get; set; }
+    }
+    public class ImprovementInsUpdtRequest
+    {
+        public Guid ImprovementID { get; set; }
+        public string ImprovementTitle { get; set; } = string.Empty;
+        public int CompanyID { get; set; }
+        public int PlantID { get; set; }
+        public int DepartmentID { get; set; }
+        public string? Description { get; set; }
+        public List<ImprovementDocFileJson> FileJson { get; set; } = new();
+    }
+    public class ImprovementDocFileJson
+    {
+        public ImprovementDocFileObj? File { get; set; }
+    }
+    public class ImprovementDocFileObj
+    {
+        public Guid FileID { get; set; }
+        public int DocTypeID { get; set; }
+        public string FileBase64 { get; set; } = string.Empty;
+        public string OriginalFileName { get; set; } = string.Empty;
+    }
+    public class ImprovementDetailResult
+    {
+        public Guid ImprovementID { get; set; }
+        public string? ImprovementTitle { get; set; }
+        public int CompanyID { get; set; }
+        public string CompanyName { get; set; } = string.Empty;
+        public int PlantID { get; set; }
+        public string PlantName { get; set; } = string.Empty;
+        public int? DepartmentID { get; set; }
+        public string? DepartmentName { get; set; }
+        public string ActiveText { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public string? CreatedByName { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? UpdatedByName { get; set; }
+        public List<ImprovementFileDetailResult> Files { get; set; } = new();
+    }
+    public class ImprovementFileDetailResult
+    {
+        public Guid ImprovementID { get; set; }
+        public Guid FileID { get; set; }
+        public string DocTypeName { get; set; } = string.Empty;
+        public string FileName { get; set; } = string.Empty;
+        public string OriginalFileName { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public string? CreatedByName { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? UpdatedByName { get; set; }
+        public bool IsActive { get; set; }
     }
 }

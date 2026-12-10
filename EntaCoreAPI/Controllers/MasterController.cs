@@ -2,6 +2,7 @@ using Application.DTOs;
 using Application.Interfaces;
 using Application.Interfaces.Database;
 using Application.Services;
+using Azure.Core;
 using Domain.Exceptions;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -16,11 +17,64 @@ namespace EntaCoreAPI.Controllers
     {
         private readonly IMasterService _service;
 
-        public MasterController(ITenantDapperConnectionFactory connectionFactory, ICurrentUserService currentUserService)
+        public MasterController(ITenantDapperConnectionFactory connectionFactory, IDapperConnectionFactory coreConnectionFactory, ICurrentUserService currentUserService)
         {
-            var dbService = new MasterDbService(connectionFactory, currentUserService);
+            var dbService = new MasterDbService(connectionFactory, coreConnectionFactory, currentUserService);
             _service = new MasterService(currentUserService, dbService);
         }
+
+        [HttpPost("UserList")]
+        public Task<IActionResult> UserList([FromBody] UserList request)
+        {
+            try
+            {
+                return Ok(await _service.GetUserListAsync(request));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+
+        [HttpPost("UserInsUpdt")]
+        public Task<IActionResult> UserInsUpdt([FromBody] UserInsUpdt request)
+        {
+            try
+            {
+                return Ok(await _service.UserInsUpdtAsync(request));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+
+        [HttpGet("UserDetail/{EmployeeID:Guid}")]
+        public Task<IActionResult> UserDetail(Guid EmployeeID)
+        {
+            try
+            {
+                return Ok(await _service.GetUserDetailAsync(EmployeeID));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+
+        [HttpDelete("UserDelete/{EmployeeID:Guid}")]
+        public Task<IActionResult> UserDelete(Guid EmployeeID)
+        {
+            try
+            {
+                return Ok(await _service.DeleteUserAsync(EmployeeID));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        } 
+
 
         [HttpPost("CompanyList")]
         public Task<IActionResult> CompanyList([FromBody] MasterListRequest request) => ExecuteAsync(() => _service.GetCompanyListAsync(request));

@@ -19,7 +19,7 @@ namespace EntaCoreAPI.Controllers.DMS
         }
 
         [HttpPost("DocumentList")]
-        public async Task<IActionResult> GetTenantList([FromHeader] string Authorization, [FromBody] DocumentListRequest request)
+        public async Task<IActionResult> GetDocumentList([FromBody] DocumentListRequest request)
         {
             try
             {
@@ -34,7 +34,7 @@ namespace EntaCoreAPI.Controllers.DMS
         }
 
         [HttpPost("DocumentInsUpdt")]
-        public async Task<IActionResult> DocumentInsUpdt([FromHeader] string Authorization, [FromBody] DocumentInsUpdtRequest request)
+        public async Task<IActionResult> DocumentInsUpdt([FromBody] DocumentInsUpdtRequest request)
         {
             try
             {
@@ -60,6 +60,76 @@ namespace EntaCoreAPI.Controllers.DMS
                 return StatusCode(ex.StatusCode, new { message = ex.Message });
             }
 
+        }
+
+
+
+        [HttpPost("DocumentAccessLogUpdt")]
+        public async Task<IActionResult> DocumentAccessLogUpdt([FromBody] DocumentAccessLogUpdtRequest request)
+        {
+            try
+            {
+                var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+                return Ok(await _documentService.DocumentAccessLogUpdtAsync(request, ipAddress));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+
+        [HttpPost("DocumentAccessLogList")]
+        public async Task<IActionResult> DocumentAccessLogList([FromBody] DocumentAccessLogListRequest request)
+        {
+            try
+            {
+                return Ok(await _documentService.GetDocumentAccessLogListAsync(request));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+
+
+
+        [HttpPost("ImprovementList")]
+        public async Task<IActionResult> ImprovementList([FromBody] ImprovementListRequest request)
+        {
+            try
+            {
+                return Ok(await _documentService.GetImprovementListAsync(request));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+
+        [HttpPost("ImprovementInsUpdt")]
+        public async Task<IActionResult> ImprovementInsUpdt([FromBody] ImprovementInsUpdtRequest request)
+        {
+            try
+            {
+                return Ok(await _documentService.ImprovementInsUpdtAsync(request));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+
+        [HttpGet("ImprovementDetail/{ImprovementID:guid}")]
+        public async Task<IActionResult> ImprovementDetail(Guid ImprovementID)
+        {
+            try
+            {
+                return Ok(await _documentService.GetImprovementDetailAsync(ImprovementID));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
         }
     }
 }

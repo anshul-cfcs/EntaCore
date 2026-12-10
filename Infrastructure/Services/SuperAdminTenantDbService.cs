@@ -303,6 +303,7 @@ namespace Infrastructure.Services
             {
                 TenantID = request.TenantId,
                 EmailID = request.EmailId,
+                request.UserID,
                 request.UserName,
                 request.FirstName,
                 request.MiddleName,
@@ -314,7 +315,7 @@ namespace Infrastructure.Services
             {
                 return await connection.QuerySingleOrDefaultAsync<AdminInsUpdtResultDto>(StoredProcudures.SuperAdmin.AdminInsUpdt, parameters, commandType: CommandType.StoredProcedure);
             }
-            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
+            catch (SqlException ex) when (ex.Number == 50000 || ex.State == 10)
             {
                 throw new AppException(ex.Message, statusCode: 401);
             }
