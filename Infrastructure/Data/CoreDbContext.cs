@@ -16,11 +16,11 @@ public partial class CoreDbContext : DbContext
     {
     }
 
-    public virtual DbSet<CareOfTypeMaster> CareOfTypeMasters { get; set; }
-
     public virtual DbSet<ConfigValue> ConfigValues { get; set; }
 
     public virtual DbSet<CountryMaster> CountryMasters { get; set; }
+
+    public virtual DbSet<CurrencyMaster> CurrencyMasters { get; set; }
 
     public virtual DbSet<DbconfigurationMaster> DbconfigurationMasters { get; set; }
 
@@ -42,28 +42,12 @@ public partial class CoreDbContext : DbContext
 
     public virtual DbSet<TimeZoneMaster> TimeZoneMasters { get; set; }
 
-    public virtual DbSet<TitleMaster> TitleMasters { get; set; }
-
     public virtual DbSet<UserLogin> UserLogins { get; set; }
 
     public virtual DbSet<UserPasswordUpdateLog> UserPasswordUpdateLogs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<CareOfTypeMaster>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__CareOfTy__3214EC2719A19520");
-
-            entity.ToTable("CareOfTypeMaster");
-
-            entity.Property(e => e.Id)
-                .ValueGeneratedNever()
-                .HasColumnName("ID");
-            entity.Property(e => e.Name)
-                .HasMaxLength(200)
-                .IsUnicode(false);
-        });
-
         modelBuilder.Entity<ConfigValue>(entity =>
         {
             entity.HasKey(e => e.ConfigValueId).HasName("PK__ConfigVa__FAD9F86757DA6479");
@@ -106,6 +90,25 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.IsActive).HasDefaultValue(true, "DF__CountryMa__IsAct__67DE6983");
             entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<CurrencyMaster>(entity =>
+        {
+            entity.HasKey(e => e.CurrencyId).HasName("PK__Currency__14470B1038E54CCA");
+
+            entity.ToTable("CurrencyMaster");
+
+            entity.Property(e => e.CurrencyId).HasColumnName("CurrencyID");
+            entity.Property(e => e.CurrencyName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Description)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.ShortName)
+                .HasMaxLength(10)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<DbconfigurationMaster>(entity =>
@@ -587,20 +590,6 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.TimeZoneName).HasMaxLength(200);
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
             entity.Property(e => e.UtcOffset).HasMaxLength(20);
-        });
-
-        modelBuilder.Entity<TitleMaster>(entity =>
-        {
-            entity.HasKey(e => e.RecordId).HasName("PK__TitleMas__FBDF78C9BEF2F969");
-
-            entity.ToTable("TitleMaster");
-
-            entity.Property(e => e.RecordId)
-                .ValueGeneratedNever()
-                .HasColumnName("RecordID");
-            entity.Property(e => e.Name)
-                .HasMaxLength(200)
-                .IsUnicode(false);
         });
 
         modelBuilder.Entity<UserLogin>(entity =>

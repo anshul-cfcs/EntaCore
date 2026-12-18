@@ -52,6 +52,10 @@ namespace EntaCoreAPI.Controllers
         public Task<ResponseJson> GetCoreTimeZoneDropdown(CancellationToken cancellationToken)
             => _service.GetCoreTimeZoneDDLAsync(cancellationToken);
 
+        [HttpGet("CurrencyDDL")]
+        public Task<ResponseJson> GetCoreCurrencyDropdown(CancellationToken cancellationToken)
+            => _service.GetCoreCurrencyDDLAsync(cancellationToken);
+
         [HttpGet("TenantDDL")]
         public async Task<ActionResult<ResponseJson>> GetCoreTenantDropdown(
             [FromServices] ICurrentUserService currentUser, CancellationToken cancellationToken)

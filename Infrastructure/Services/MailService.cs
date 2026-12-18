@@ -111,10 +111,11 @@ namespace Infrastructure.Services
             }
         }
 
-        private async Task<SmtpConfigModel> GetSmtpConfigAsync(long TenantId)
+        private async Task<SmtpConfigModel> GetSmtpConfigAsync(long tenantId)
         {
-
-            var config = await _context.MailConfigurationMasters.AsNoTracking().Where(x => x.IsActive && !x.IsDeleted && x.TenantId == TenantId)
+            var config = await _context.MailConfigurationMasters.AsNoTracking()
+                .Where(x => x.IsActive && !x.IsDeleted &&
+                    (tenantId == 0 ? x.TenantId == null || x.TenantId == 0 : x.TenantId == tenantId))
                 .Select(x => new SmtpConfigModel
                 {
                     From = x.FromMailId,

@@ -43,9 +43,7 @@ namespace Application.Services
 
                 await _accountMailService.SendLoginOtpAsync(result);
 
-                return new ResponseJson(
-                    new Meta(1, $"OTP sent on {MaskEmail(result.EmailID)}, please verify to continue."),
-                    new { IsAuthValue = true, OTPKey = otpKey });
+                return new ResponseJson(new Meta(1, $"OTP sent on {MaskEmail(result.EmailID)}, please verify to continue."), new { IsAuthValue = true, OTPKey = otpKey });
             }
 
             var authCode = result.AuthCode;

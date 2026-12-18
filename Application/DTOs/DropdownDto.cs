@@ -75,6 +75,12 @@ namespace Application.DTOs
         public string RoleName { get; set; } = string.Empty;
     }
 
+    public class CurrencyDropdownItem
+    {
+        public int CurrencyID { get; init; }
+        public string? CurrencyName { get; init; }
+    }
+
     public class TenantDropdownItem
     {
         public int TenantID { get; init; }

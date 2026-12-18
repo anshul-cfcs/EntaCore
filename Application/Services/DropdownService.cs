@@ -54,6 +54,12 @@ namespace Application.Services
             return new ResponseJson(new Meta(1, "Success"), result);
         }
 
+        public async Task<ResponseJson> GetCoreCurrencyDDLAsync(CancellationToken cancellationToken)
+        {
+            var result = await _dbService.GetCoreCurrencyDDLAsync(cancellationToken);
+            return new ResponseJson(new Meta(1, "Success"), result);
+        }
+
         public async Task<ResponseJson> GetCoreTenantDDLAsync(CancellationToken cancellationToken)
         {
             var result = await _dbService.GetCoreTenantDDLAsync(cancellationToken);

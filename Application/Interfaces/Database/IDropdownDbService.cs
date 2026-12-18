@@ -12,5 +12,6 @@ namespace Application.Interfaces.Database
         Task<IReadOnlyList<StateDropdownItem>> GetCoreStateDDLAsync(int countryId, CancellationToken cancellationToken);
         Task<IReadOnlyList<TimeZoneDropdownItem>> GetCoreTimeZoneDDLAsync(CancellationToken cancellationToken);
         Task<IReadOnlyList<TenantDropdownItem>> GetCoreTenantDDLAsync(CancellationToken cancellationToken);
+        Task<IReadOnlyList<CurrencyDropdownItem>> GetCoreCurrencyDDLAsync(CancellationToken cancellationToken);
     }
 }

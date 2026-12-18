@@ -98,6 +98,20 @@ namespace Infrastructure.Services
                 .ToListAsync(cancellationToken);
         }
 
+        public async Task<IReadOnlyList<CurrencyDropdownItem>> GetCoreCurrencyDDLAsync(CancellationToken cancellationToken)
+        {
+            return await _coreDbContext.CurrencyMasters.AsNoTracking()
+                .Where(currency => currency.IsActive == true)
+                .OrderBy(currency => currency.CurrencyName)
+                .ThenBy(currency => currency.CurrencyId)
+                .Select(currency => new CurrencyDropdownItem
+                {
+                    CurrencyID = currency.CurrencyId,
+                    CurrencyName = currency.CurrencyName
+                })
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<IReadOnlyList<TenantDropdownItem>> GetCoreTenantDDLAsync(CancellationToken cancellationToken)
         {
             return await _coreDbContext.TenantMasters.AsNoTracking()
