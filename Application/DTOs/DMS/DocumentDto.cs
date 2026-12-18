@@ -161,6 +161,14 @@ namespace Application.DTOs.DMS
         public string? SortColumnName { get; set; }
         public bool SortDirection { get; set; }
     }
+    public class DocumentUpdateLogListResult
+    {
+        public Guid LogID { get; set; }
+        public Guid DocumentID { get; set; }
+        public int VersionNo { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? UpdatedBy { get; set; }
+    }
 
     public class DocumentAccessLogListResult
     {

@@ -59,21 +59,21 @@ public partial class EmployeeMaster
 
     public DateTime CreatedAt { get; set; }
 
-    public long? CreatedBy { get; set; }
-
     public DateTime? UpdatedAt { get; set; }
 
-    public long? UpdatedBy { get; set; }
-
     public Guid? SuperManagerId { get; set; }
-
-    public int? BranchId { get; set; }
 
     public bool? IsActive { get; set; }
 
     public bool? IsDeleted { get; set; }
 
     public int? TenantId { get; set; }
+
+    public int? CompanyId { get; set; }
+
+    public Guid? CreatedBy { get; set; }
+
+    public Guid? UpdatedBy { get; set; }
 
     public virtual ICollection<EmployeeMaster> InverseManager { get; set; } = new List<EmployeeMaster>();
 

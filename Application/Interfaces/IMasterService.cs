@@ -5,6 +5,11 @@ namespace Application.Interfaces
 {
     public interface IMasterService
     {
+        Task<PagingMeta> GetUserListAsync(UserListRequest request);
+        Task<ResponseJson> UserInsUpdtAsync(UserInsUpdt request);
+        Task<ResponseJson> GetUserDetailAsync(Guid EmployeeID);
+        Task<ResponseJson> DeleteUserAsync(Guid EmployeeID);
+
         Task<PagingMeta> GetCompanyListAsync(MasterListRequest request);
         Task<ResponseJson> CompanyInsUpdtAsync(CompanyInsUpdt request);
         Task<ResponseJson> GetCompanyDetailAsync(int CompanyID);

@@ -12,17 +12,136 @@ namespace Application.DTOs
     }
 
     //===================================
+    public class UserListRequest : MasterListRequest
+    {
+        public int CompanyID { get; set; }
+        public int PlantID { get; set; }
+        public int RoleID { get; set; }
+        public int DepartmentID { get; set; }
+        public Guid ManagerID { get; set; }
+        public Guid SuperManagerID { get; set; }
+
+        [Range(0, 2)]
+        public int Active { get; set; } = 2;
+    }
+
     public class UserList
     {
-        
+        public Guid EmployeeID { get; set; }
+        public int? RoleID { get; set; }
+        public string? RoleName { get; set; }
+        public string? FullName { get; set; }
+        public int? TenantID { get; set; }
+        public string? ProfilePhoto { get; set; }
+        public string? SignatureImage { get; set; }
+        public string? ManagerName { get; set; }
+        public string? SuperManagerName { get; set; }
+        public string? GenderName { get; set; }
+        public bool IsActive { get; set; }
+        public string? StatusName { get; set; }
+        public Guid? CreatedBy { get; set; }
+        public string? CreatedByName { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public Guid? UpdatedBy { get; set; }
+        public string? UpdatedByName { get; set; }
+        public DateTime? UpdatedAt { get; set; }
     }
     public class UserInsUpdt
     {
-        
+        public Guid EmployeeID { get; set; }
+
+        [Range(0, long.MaxValue)]
+        public long UserLoginID { get; set; }
+
+        [Required, StringLength(200)]
+        public string UserName { get; set; } = string.Empty;
+
+        public bool IsTwoFactorAuth { get; set; }
+        public bool IsDMS { get; set; }
+        public bool IsCase { get; set; }
+        public bool IsCompliance { get; set; }
+        public bool IsTrading { get; set; }
+        public bool IsBulkMail { get; set; }
+        public bool IsAllowSMS { get; set; }
+        public bool IsAllowEmail { get; set; }
+        public bool LoginActive { get; set; } = true;
+
+        [StringLength(50)]
+        public string? EmployeeCode { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int CompanyID { get; set; }
+
+        public int ZoneID { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int RoleID { get; set; }
+
+        [StringLength(50)]
+        public string? TitleName { get; set; }
+
+        [Required, StringLength(100)]
+        public string FirstName { get; set; } = string.Empty;
+
+        [StringLength(100)]
+        public string? MiddleName { get; set; }
+
+        [StringLength(100)]
+        public string? LastName { get; set; }
+
+        public int? PlantID { get; set; }
+        public int? DepartmentID { get; set; }
+        public int? DesignationID { get; set; }
+        public int? EmploymentTypeId { get; set; }
+
+        [StringLength(50)]
+        public string? CareOfTypeText { get; set; }
+
+        [StringLength(300)]
+        public string? CareOfPersonName { get; set; }
+
+        public int? TeamID { get; set; }
+        public Guid? ManagerID { get; set; }
+        public Guid? SubManagerID { get; set; }
+        public Guid? SuperManagerID { get; set; }
+        public int? GenderId { get; set; }
+
+        [StringLength(200)]
+        public string? EmailID { get; set; }
+
+        public DateOnly? JoiningDate { get; set; }
+
+        [StringLength(500)]
+        public string? ProfilePhoto { get; set; }
+
+        [StringLength(500)]
+        public string? SignatureImage { get; set; }
+
+        [StringLength(200)]
+        public string? PFNO { get; set; }
+
+        public DateTime? Dob { get; set; }
+
+        [StringLength(50)]
+        public string? PanNo { get; set; }
+
+        [StringLength(100)]
+        public string? AadharNo { get; set; }
+
+        [StringLength(50)]
+        public string? Comments { get; set; }
+
+        public bool IsActive { get; set; } = true;
     }
     public class UserDetail : UserList
     {
-        
+    }
+    public class UserInsUpdtResult
+    {
+        public Guid EmployeeID { get; set; }
+        public long UserLoginID { get; set; }
+        public bool? IsSuccess { get; set; }
+        public string? Message { get; set; }
     }
     //===================================
     public class CompanyList

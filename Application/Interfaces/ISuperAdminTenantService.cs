@@ -14,11 +14,14 @@ namespace Application.Interfaces
         //------------------------ Tenant Admin ---------------------------- 
         Task<ResponseJson> AdminInsUpdtAsync(AdminInsUpdtRequestDto request);
         Task<PagingMeta> AdminListAsync(AdminListFilterDto filter);
-        Task<ResponseJson> AdminDetailAsync(int TenantID);
+        Task<ResponseJson> AdminDetailAsync(long adminID);
 
         //------------------------ Mail Config ----------------------------
         Task<ResponseJson> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request);
         Task<ResponseJson> MailConfigListAsync(MailConfigListRequest filter);
         Task<ResponseJson> MailConfigDetailAsync(Guid mailConfigId);
+        Task<ResponseJson> DeleteTenantAsync(int tenantId);
+        Task<ResponseJson> DeleteAdminAsync(long userLoginId);
+        Task<ResponseJson> DeleteMailConfigAsync(Guid mailConfigurationId);
     }
 }

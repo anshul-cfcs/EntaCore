@@ -163,8 +163,7 @@ namespace Infrastructure.Services
                 IsActive = x.IsActive,
                 IsDeleted = x.IsDeleted,
                 TenantValidFrom = x.TenantValidFrom,
-                TenantValidUpto = x.TenantValidUpto,
-                GracePeriodDays = x.GracePeriodDays
+                TenantValidUpto = x.TenantValidUpto
             })
             .FirstOrDefaultAsync();
         }

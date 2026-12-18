@@ -27,6 +27,12 @@
     }
     public class MailConfigListResultDto
     {
+        [System.Text.Json.Serialization.JsonPropertyName("canView")]
+        public bool BtnView { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("canEdit")]
+        public bool BtnEdit { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("canDelete")]
+        public bool BtnDelete { get; set; }
         public Guid MailConfigurationId { get; set; }
         public int TenantId { get; set; }
         public string TenantName { get; set; } = string.Empty;

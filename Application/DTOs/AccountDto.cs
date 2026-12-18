@@ -23,9 +23,6 @@ namespace Application.DTOs
         public bool IsSystemTenant { get; set; }
         public DateTime? TenantValidFrom { get; set; }
         public DateTime? TenantValidUpto { get; set; }
-        public DateTime? SubscriptionStartDate { get; set; }
-        public DateTime? SubscriptionEndDate { get; set; }
-        public int GracePeriodDays { get; set; }
     }
     public class LoginOTPRegenerateRequest
     {
@@ -91,8 +88,6 @@ namespace Application.DTOs
         public int? ZoneID { get; set; }
         public int PasswordAge { get; set; }
         public int PasswordChangeReminderDays { get; set; }
-        public bool SubscriptionExpired { get; set; }
-        public bool RedirectToRenewal { get; set; }
         public bool IsTwoFactorAuth { get; set; }
         public bool IsDMS { get; set; }
         public bool IsCompliance { get; set; }

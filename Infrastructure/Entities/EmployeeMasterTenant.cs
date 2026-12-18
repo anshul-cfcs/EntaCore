@@ -63,11 +63,7 @@ public partial class EmployeeMasterTenant
 
     public DateTime CreatedAt { get; set; }
 
-    public long? CreatedBy { get; set; }
-
     public DateTime? UpdatedAt { get; set; }
-
-    public long? UpdatedBy { get; set; }
 
     public bool IsActive { get; set; }
 
@@ -78,6 +74,14 @@ public partial class EmployeeMasterTenant
     public int TenantId { get; set; }
 
     public int CompanyId { get; set; }
+
+    public Guid? CreatedBy { get; set; }
+
+    public Guid? UpdatedBy { get; set; }
+
+    public int? RoleId { get; set; }
+
+    public string? EmployeeCode { get; set; }
 
     public virtual ICollection<EmployeeMasterTenant> InverseManager { get; set; } = new List<EmployeeMasterTenant>();
 

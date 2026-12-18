@@ -18,6 +18,91 @@ namespace Application.Services
             _dbService = dbService;
         }
 
+
+        public async Task<PagingMeta> GetUserListAsync(UserListRequest request)
+        {
+            if (_currentUserService.GetUserLoginId() <= 0)
+                throw new AppException("Invalid login user.", 401);
+
+            if (_currentUserService.GetTenantId() <= 0)
+                throw new AppException("Tenant access is required.", 403);
+
+            if (request.SortColumnName?.Trim().ToLowerInvariant() is "emailid" or "username" or "loginactive")
+                throw new AppException("The user list does not return the requested sort column.");
+
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
+
+            var result = await _dbService.GetUserListAsync(request);
+
+            return new PagingMeta(
+                new Meta(1, result.Items.Count > 0 ? "Success" : "Data Not Found"),
+                new data(request.PageNo, result.TotalCount, result.NextPageAvailable, result.Items));
+        }
+        public async Task<ResponseJson> UserInsUpdtAsync(UserInsUpdt request)
+        {
+            if (_currentUserService.GetUserLoginId() <= 0)
+                throw new AppException("Invalid login user.", 401);
+
+            if (_currentUserService.GetTenantId() <= 0)
+                throw new AppException("Tenant access is required.", 403);
+
+            var role = (LoginType)_currentUserService.GetRoleId();
+            if (role is not (LoginType.TenantAdmin or LoginType.SuperAdmin))
+                throw new AppException("You are not authorized to modify user master data.", 403);
+
+            if (role != LoginType.SuperAdmin && request.RoleID == (int)LoginType.SuperAdmin)
+                throw new AppException("You are not authorized to assign the super admin role.", 403);
+
+            var isCreate = request.EmployeeID == Guid.Empty;
+            if (isCreate && request.UserLoginID != 0)
+                throw new AppException("UserLoginID must be zero when creating a user.");
+
+            if (!isCreate && request.UserLoginID <= 0)
+                throw new AppException("UserLoginID is required when updating a user.");
+
+            var result = await _dbService.UserInsUpdtAsync(request);
+
+            var message = isCreate ? "added" : "updated";
+            return new ResponseJson(new Meta(1, $"User {message} successfully"),
+                new { result.EmployeeID, result.UserLoginID });
+        }
+        public async Task<ResponseJson> GetUserDetailAsync(Guid EmployeeID)
+        {
+            if (_currentUserService.GetUserLoginId() <= 0)
+                throw new AppException("Invalid login user.", 401);
+
+            if (_currentUserService.GetTenantId() <= 0)
+                throw new AppException("Tenant access is required.", 403);
+
+            if (EmployeeID == Guid.Empty)
+                throw new AppException("EmployeeID is required.");
+
+            var result = await _dbService.GetUserDetailAsync(EmployeeID)
+                ?? throw new AppException("User not found.", 404);
+            return new ResponseJson(new Meta(1, "Success"), result);
+        }
+        public async Task<ResponseJson> DeleteUserAsync(Guid EmployeeID)
+        {
+            if (_currentUserService.GetUserLoginId() <= 0)
+                throw new AppException("Invalid login user.", 401);
+
+            if (_currentUserService.GetTenantId() <= 0)
+                throw new AppException("Tenant access is required.", 403);
+
+            var role = (LoginType)_currentUserService.GetRoleId();
+            if (role is not (LoginType.TenantAdmin or LoginType.SuperAdmin))
+                throw new AppException("You are not authorized to modify master data.", 403);
+
+            if (EmployeeID == Guid.Empty)
+                throw new AppException("EmployeeID is required.");
+
+            if (!await _dbService.DeleteUserAsync(EmployeeID))
+                throw new AppException("User not found.", 404);
+
+            return new ResponseJson(new Meta(1, "User deleted successfully"));
+        }
+
+
         public async Task<PagingMeta> GetCompanyListAsync(MasterListRequest request)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
@@ -26,8 +111,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetCompanyListAsync(request);
 
             return new PagingMeta(
@@ -107,8 +191,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetPlantListAsync(request);
 
             return new PagingMeta(
@@ -188,8 +271,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDepartmentListAsync(request);
 
             return new PagingMeta(
@@ -269,8 +351,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDesignationListAsync(request);
 
             return new PagingMeta(
@@ -350,8 +431,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDocumentTypeListAsync(request);
 
             return new PagingMeta(
@@ -431,8 +511,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDocumentCategoryListAsync(request);
 
             return new PagingMeta(
@@ -512,8 +591,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDocumentSubCategoryListAsync(request);
 
             return new PagingMeta(
@@ -593,8 +671,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDocumentSubCategoryLevel2ListAsync(request);
 
             return new PagingMeta(
@@ -674,8 +751,7 @@ namespace Application.Services
             if (_currentUserService.GetTenantId() <= 0)
                 throw new AppException("Tenant access is required.", 403);
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetPriorityListAsync(request);
 
             return new PagingMeta(

@@ -21,7 +21,7 @@ namespace Application.Services.DMS
         }
         public async Task<ResponseJson> DocumentInsUpdtAsync(DocumentInsUpdtRequest request, IReadOnlyList<DocumentFileJson> files)
         {
-            ValidateInsUpdt(request);
+            ValidateInsUpdt(request, files);
 
             var createdByUserLoginId = _currentUserService.GetUserLoginId();
             if (createdByUserLoginId <= 0) throw new AppException("Invalid login user.");
@@ -43,8 +43,7 @@ namespace Application.Services.DMS
             var UserLoginID = _currentUserService.GetUserLoginId();
             if (UserLoginID <= 0) throw new AppException("Invalid login user.");
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
 
             var result = await _documentDbService.GetDocumentListAsync(request);
 
@@ -77,15 +76,26 @@ namespace Application.Services.DMS
             if (sortColumn is "doctypename" or "updatedat")
                 throw new AppException("The access log procedure does not return the requested sort column.");
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
-            if ((long)(request.PageNo - 1) * request.PageSize > int.MaxValue)
-                throw new AppException("The requested page exceeds the supported offset.");
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
 
             var result = await _documentDbService.GetDocumentAccessLogListAsync(request);
             return new PagingMeta(
                 new Meta(1, result.Items.Count > 0 ? "Success" : "Data Not Found"),
                 new data(request.PageNo, result.TotalCount, result.NextPageAvailable, result.Items));
+        }
+        public async Task<ResponseJson> GetDocumentUpdateLogListAsync(Guid DocumentID)
+        {
+            if (_currentUserService.GetUserLoginId() <= 0)
+                throw new AppException("Invalid login user.", 401);
+
+            if (DocumentID == Guid.Empty)
+                throw new AppException("DocumentID is required.");
+
+            var result = await _documentDbService.GetDocumentUpdateLogListAsync(DocumentID);
+            if (result.Count == 0)
+                throw new AppException("Update not found.", 404);
+
+            return new ResponseJson(new Meta(1, "Success"), result);
         }
 
         public async Task<PagingMeta> GetImprovementListAsync(ImprovementListRequest request)
@@ -99,10 +109,7 @@ namespace Application.Services.DMS
             if (request.IsLock is not (0 or 1 or 2))
                 throw new AppException("IsLock must be 0, 1, or 2.");
 
-            request.PageNo = Math.Max(request.PageNo, 1);
-            request.PageSize = request.PageSize > 0 ? request.PageSize : 10;
-            if ((long)(request.PageNo - 1) * request.PageSize > int.MaxValue)
-                throw new AppException("The requested page exceeds the supported offset.");
+            (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
 
             var result = await _documentDbService.GetImprovementListAsync(request);
             return new PagingMeta(
@@ -143,7 +150,7 @@ namespace Application.Services.DMS
             return new ResponseJson(new Meta(1, "Success"), result);
         }
 
-        private static void ValidateInsUpdt(DocumentInsUpdtRequest request)
+        private static void ValidateInsUpdt(DocumentInsUpdtRequest request, IReadOnlyList<DocumentFileJson> files)
         {
             if (request.DocumentName == null) throw new AppException("DocumentName is required.");
             if (request.CompanyID == 0) throw new AppException("CompanyID is required.");
@@ -151,7 +158,8 @@ namespace Application.Services.DMS
             if (request.DepartmentID == 0) throw new AppException("Subscription information is required.");
             if (request.CategoryID == 0) throw new AppException("CategoryID is required.");
             if (request.DocumentValidUpto == default) throw new AppException("DocumentValidUpto is required.");
-            if (request.FileCount == 0) throw new AppException("Master File is required.");
+            if (files is null || files.Count == 0) throw new AppException("Master File is required.");
+            if (request.FileCount != files.Count) throw new AppException("FileCount must match the number of files submitted.");
         }
     }
 }

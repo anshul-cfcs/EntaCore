@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace Application.DTOs
 {
@@ -19,14 +20,30 @@ namespace Application.DTOs
     }
     public class AdminListDto
     {
+        [JsonPropertyName("canView")]
+        public bool BtnView { get; set; }
+        [JsonPropertyName("canEdit")]
+        public bool BtnEdit { get; set; }
+        [JsonPropertyName("canDelete")]
+        public bool BtnDelete { get; set; }
         public Guid EmployeeId { get; set; }
         public long UserLoginId { get; set; }
+        public string? EmployeeCode { get; set; }
+        public string? RoleName { get; set; }
         public int TenantId { get; set; }
+        public string? TenantName { get; set; }
         public string FullName { get; set; } = string.Empty;
+        public string? ProfilePhoto { get; set; }
+        public string? GenderName { get; set; }
+        public string? StatusName { get; set; }
         public string EmailId { get; set; } = string.Empty;
         public string UserName { get; set; } = string.Empty;
         public bool IsActive { get; set; }
         public bool LoginActive { get; set; }
+        public string? CreatedByName { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public string? UpdatedByName { get; set; }
+        public DateTime? UpdatedAt { get; set; }
     }
     public class AdminInsUpdtResultDto
     {

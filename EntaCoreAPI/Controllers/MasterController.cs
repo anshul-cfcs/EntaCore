@@ -24,56 +24,16 @@ namespace EntaCoreAPI.Controllers
         }
 
         [HttpPost("UserList")]
-        public Task<IActionResult> UserList([FromBody] UserList request)
-        {
-            try
-            {
-                return Ok(await _service.GetUserListAsync(request));
-            }
-            catch (AppException ex)
-            {
-                return StatusCode(ex.StatusCode, new { message = ex.Message });
-            }
-        }
+        public Task<IActionResult> UserList([FromBody] UserListRequest request) => ExecuteAsync(() => _service.GetUserListAsync(request));
 
         [HttpPost("UserInsUpdt")]
-        public Task<IActionResult> UserInsUpdt([FromBody] UserInsUpdt request)
-        {
-            try
-            {
-                return Ok(await _service.UserInsUpdtAsync(request));
-            }
-            catch (AppException ex)
-            {
-                return StatusCode(ex.StatusCode, new { message = ex.Message });
-            }
-        }
+        public Task<IActionResult> UserInsUpdt([FromBody] UserInsUpdt request) => ExecuteAsync(() => _service.UserInsUpdtAsync(request));
 
         [HttpGet("UserDetail/{EmployeeID:Guid}")]
-        public Task<IActionResult> UserDetail(Guid EmployeeID)
-        {
-            try
-            {
-                return Ok(await _service.GetUserDetailAsync(EmployeeID));
-            }
-            catch (AppException ex)
-            {
-                return StatusCode(ex.StatusCode, new { message = ex.Message });
-            }
-        }
+        public Task<IActionResult> UserDetail(Guid EmployeeID) => ExecuteAsync(() => _service.GetUserDetailAsync(EmployeeID));
 
         [HttpDelete("UserDelete/{EmployeeID:Guid}")]
-        public Task<IActionResult> UserDelete(Guid EmployeeID)
-        {
-            try
-            {
-                return Ok(await _service.DeleteUserAsync(EmployeeID));
-            }
-            catch (AppException ex)
-            {
-                return StatusCode(ex.StatusCode, new { message = ex.Message });
-            }
-        } 
+        public Task<IActionResult> UserDelete(Guid EmployeeID) => ExecuteAsync(() => _service.DeleteUserAsync(EmployeeID));
 
 
         [HttpPost("CompanyList")]

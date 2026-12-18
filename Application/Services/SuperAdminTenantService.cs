@@ -32,8 +32,7 @@ namespace Application.Services
         {
             RequireSuperAdmin();
 
-            filter.PageNo = Math.Max(filter.PageNo, 1);
-            filter.PageSize = filter.PageSize > 0 ? filter.PageSize : 10;
+            (filter.PageNo, filter.PageSize) = ListPagination.Normalize(filter.PageNo, filter.PageSize);
 
             if (filter.Active is not (0 or 1 or 2)) throw new AppException("Invalid active filter.");
 
@@ -57,7 +56,6 @@ namespace Application.Services
             RequireSuperAdmin();
 
             ValidateCommon(request);
-            ValidateCreate(request);
 
             var createdByUserLoginId = _currentUserService.GetUserLoginId();
             if (createdByUserLoginId <= 0) throw new AppException("Invalid login user.");
@@ -78,6 +76,31 @@ namespace Application.Services
             var TenantId = await _dbService.UpdateTenantAsync(request, updatedByUserLoginId);
 
             return new ResponseJson(new Meta(1, "Tenant Updated successfully"), new { TenantID = TenantId });
+        }
+
+        public Task<ResponseJson> DeleteTenantAsync(int tenantId) =>
+            DeleteAsync(tenantId > 0, actor => _dbService.DeleteTenantAsync(tenantId, actor), "Tenant");
+
+        public Task<ResponseJson> DeleteAdminAsync(long userLoginId) =>
+            DeleteAsync(userLoginId > 0, actor => _dbService.DeleteAdminAsync(userLoginId, actor), "Tenant admin");
+
+        public Task<ResponseJson> DeleteMailConfigAsync(Guid mailConfigurationId) =>
+            DeleteAsync(mailConfigurationId != Guid.Empty, actor => _dbService.DeleteMailConfigAsync(mailConfigurationId, actor), "Mail configuration");
+
+        private async Task<ResponseJson> DeleteAsync(bool validId, Func<long, Task<bool>> delete, string entityName)
+        {
+            RequireSuperAdmin();
+            if (!validId)
+                throw new AppException($"Invalid {entityName.ToLowerInvariant()} ID.");
+
+            var loginUserId = _currentUserService.GetUserLoginId();
+            if (loginUserId <= 0)
+                throw new AppException("Invalid login user.", 401);
+
+            if (!await delete(loginUserId))
+                throw new AppException($"{entityName} could not be deleted.", 409);
+
+            return new ResponseJson(new Meta(1, $"{entityName} deleted successfully."));
         }
 
         private void RequireSuperAdmin()
@@ -104,16 +127,6 @@ namespace Application.Services
                 request.Tenant.TenantValidUpto.Value < request.Tenant.TenantValidFrom.Value)
                 throw new AppException("Tenant valid upto date must be greater than or equal to valid from date.");
 
-            if (request.Subscription != null)
-            {
-                if (request.Subscription.SubscriptionPlanId <= 0) throw new AppException("Subscription plan is required.");
-
-                if (request.Subscription.SubscriptionStartDate == default) throw new AppException("Subscription start date is required.");
-            }
-        }
-        private static void ValidateCreate(TenantInsUpdtRequest request)
-        {
-            if (request.Subscription == null) throw new AppException("Subscription information is required.");
         }
 
         //-------------------------------------------- Tenant Admin ------------------------------------------- 
@@ -145,8 +158,7 @@ namespace Application.Services
             if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin) throw new AppException("You are not authorized to access this.", 403);
 
             filter ??= new AdminListFilterDto();
-            filter.PageNo = Math.Max(filter.PageNo, 1);
-            filter.PageSize = filter.PageSize > 0 ? filter.PageSize : 10;
+            (filter.PageNo, filter.PageSize) = ListPagination.Normalize(filter.PageNo, filter.PageSize);
 
             if (filter.Active is not (0 or 1 or 2)) throw new AppException("Invalid active filter.");
 
@@ -160,7 +172,7 @@ namespace Application.Services
 
             return new PagingMeta(new Meta(1, result.Items.Any() ? "Success" : "Data Not Found"), new data(filter.PageNo, result.TotalCount, result.NextPageAvailable, arr));
         }
-        public async Task<ResponseJson> AdminDetailAsync(int adminID)
+        public async Task<ResponseJson> AdminDetailAsync(long adminID)
         {
             if (_currentUserService.GetRoleId() != (int)LoginType.SuperAdmin)
                 throw new AppException("You are not authorized to access this.", 403);

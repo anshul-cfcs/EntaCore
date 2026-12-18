@@ -14,10 +14,13 @@ namespace Application.Interfaces.Database
         //------------------------ Tenant Admin ---------------------------- 
         Task<AdminInsUpdtResultDto> AdminInsUpdtAsync(AdminInsUpdtRequestDto request, long updatedByUserLoginId);
         Task<PagedResult<AdminListDto>> GetAdminListAsync(AdminListFilterDto filter);
-        Task<AdminDetailDto?> GetAdminDetailAsync(int adminID);
+        Task<AdminDetailDto?> GetAdminDetailAsync(long adminID);
         //------------------------ Tenant Mail Configuration ---------------------------- 
         Task<Guid> MailConfigInsUpdtAsync(MailConfigInsUpdRequest request, long LoginUserId);
         Task<List<MailConfigListResultDto>> GetMailConfigListAsync(int TenantId);
         Task<MailConfigDetailDto?> GetMailConfigDetailAsync(Guid mailConfigID);
+        Task<bool> DeleteTenantAsync(int tenantId, long loginUserId);
+        Task<bool> DeleteAdminAsync(long userLoginId, long loginUserId);
+        Task<bool> DeleteMailConfigAsync(Guid mailConfigurationId, long loginUserId);
     }
 }

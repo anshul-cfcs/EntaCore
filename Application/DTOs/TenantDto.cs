@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace Application.DTOs
 {
@@ -25,9 +26,9 @@ namespace Application.DTOs
         public string? AddressLine2 { get; set; }
         public string? CityName { get; set; }
         public string? Pin { get; set; }
-        public string StateName { get; set; } = string.Empty;
-        public string CountryName { get; set; } = string.Empty;
-        public string TimeZoneName { get; set; } = string.Empty;
+        public string? StateName { get; set; }
+        public string? CountryName { get; set; }
+        public string? TimeZoneName { get; set; }
         public int? StateId { get; set; }
         public int? CountryId { get; set; }
         public string? Phone { get; set; }
@@ -37,17 +38,10 @@ namespace Application.DTOs
         public string? PrimaryContactName { get; set; }
         public string? PrimaryContactPhone { get; set; }
         public string? PrimaryContactEmail { get; set; }
-        public string? TimeZoneId { get; set; }
+        public int? TimeZoneId { get; set; }
         public int? BaseUtcOffsetSec { get; set; }
         public byte FinancialYearStartMonth { get; set; }
         public int? CurrencyId { get; set; }
-        public string? CurrencyName { get; set; }
-        public int? SubscriptionPlanId { get; set; }
-        public string? SubscriptionPlanName { get; set; }
-        public DateTime? SubscriptionStartDate { get; set; }
-        public string? PlanStartDate { get; set; }
-        public DateTime? SubscriptionEndDate { get; set; }
-        public string? PlanEndDate { get; set; }
         public int GracePeriodDays { get; set; }
         public int? MaxBranches { get; set; }
         public int? MaxUsers { get; set; }
@@ -55,6 +49,12 @@ namespace Application.DTOs
         public DateTime? TenantValidFrom { get; set; }
         public DateTime? TenantValidUpto { get; set; }
         public bool IsActive { get; set; }
+        public bool IsDeleted { get; set; }
+        public bool IsDMS { get; set; }
+        public bool IsCase { get; set; }
+        public bool IsCompliance { get; set; }
+        public bool IsTrading { get; set; }
+        public bool IsBulkMail { get; set; }
         public string TenantStatus { get; set; } = string.Empty;
         public string? StatusName { get; set; }
         public long? CreatedBy { get; set; }
@@ -71,7 +71,7 @@ namespace Application.DTOs
         public int PageNo { get; set; } = 1;
 
         [Required(ErrorMessage = "Page Size is Required")]
-        public int PageSize { get; set; } = int.MaxValue;
+        public int PageSize { get; set; } = 10;
 
         public string SortColumnName { get; set; } = "";
         public bool SortDirection { get; set; } = false;
@@ -86,10 +86,15 @@ namespace Application.DTOs
         public int? TenantID { get; set; }
 
         public TenantInfoDto Tenant { get; set; } = new();
-        public SubscriptionInfoDto? Subscription { get; set; }
     }
     public class TenantListDto
     {
+        [JsonPropertyName("canView")]
+        public bool BtnView { get; set; }
+        [JsonPropertyName("canEdit")]
+        public bool BtnEdit { get; set; }
+        [JsonPropertyName("canDelete")]
+        public bool BtnDelete { get; set; }
         public int TenantId { get; set; }
         public string TenantCode { get; set; } = string.Empty;
         public string TenantName { get; set; } = string.Empty;
@@ -100,10 +105,6 @@ namespace Application.DTOs
         public int? CurrencyId { get; set; }
         public string? CurrencyName { get; set; }
 
-        public int? SubscriptionPlanId { get; set; }
-        public string? SubscriptionPlanName { get; set; }
-        public DateTime? SubscriptionStartDate { get; set; }
-        public DateTime? SubscriptionEndDate { get; set; }
         public int GracePeriodDays { get; set; }
 
         public int? MaxBranches { get; set; }
@@ -115,8 +116,10 @@ namespace Application.DTOs
         public string TenantStatus { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public long? CreatedBy { get; set; }
+        public string? CreatedByName { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public long? UpdatedBy { get; set; }
+        public string? UpdatedByName { get; set; }
         public bool IsActive { get; set; }
     }
     public class TenantInfoDto
@@ -168,11 +171,5 @@ namespace Application.DTOs
         public bool IsCompliance { get; set; } = true;
         public bool IsTrading { get; set; } = true;
         public bool IsBulkMail { get; set; } = true;
-    }
-    public class SubscriptionInfoDto
-    {
-        public int SubscriptionPlanId { get; set; }
-        public DateTime SubscriptionStartDate { get; set; }
-
     }
 }

@@ -4,6 +4,7 @@ using Application.Interfaces.Database;
 using Domain.CommonModels;
 using Domain.Enums;
 using Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services
 {
@@ -14,14 +15,16 @@ namespace Application.Services
         private readonly ICurrentUserService _currentUserService;
         private readonly IAuthenticateDbService _authenticationDbService;
         private readonly IAccountMailService _accountMailService;
+        private readonly ILogger<AccountService> _logger;
 
-        public AccountService(IAuthenticateDbService authenticationDbService, ITokenService tokenService, IEncryptionService encryptionService, IAccountMailService accountMailService, ICurrentUserService currentUserService)
+        public AccountService(IAuthenticateDbService authenticationDbService, ITokenService tokenService, IEncryptionService encryptionService, IAccountMailService accountMailService, ICurrentUserService currentUserService, ILogger<AccountService> logger)
         {
             _tokenService = tokenService;
             _encryptionService = encryptionService;
             _authenticationDbService = authenticationDbService;
             _accountMailService = accountMailService;
             _currentUserService = currentUserService;
+            _logger = logger;
         }
         
         
@@ -31,7 +34,7 @@ namespace Application.Services
 
             if (result is null) throw new AppException("Invalid username or password.", statusCode: 401);
 
-            var access = await ValidateTenantAccessAsync(result.TenantID, result.RoleID);
+            await ValidateTenantAccessAsync(result.TenantID, result.RoleID);
 
             if (result.IsTwoFactorAuth)
             {
@@ -74,9 +77,7 @@ namespace Application.Services
                 RoleID = result.RoleID,
                 PasswordAge = result.PasswordAge,
                 IsTwoFactorAuth = result.IsTwoFactorAuth,
-                PasswordChangeReminderDays = result.PasswordChangeReminderDays,
-                SubscriptionExpired = access.SubscriptionExpired,
-                RedirectToRenewal = access.RedirectToRenewal
+                PasswordChangeReminderDays = result.PasswordChangeReminderDays
             };
 
             return new ResponseJson(new Meta(1, "Success"), response);
@@ -88,7 +89,7 @@ namespace Application.Services
             if (result == null)
                 throw new AppException("Invalid OTP or OTP expired");
 
-            var access = await ValidateTenantAccessAsync(result.TenantID, result.RoleID);
+            await ValidateTenantAccessAsync(result.TenantID, result.RoleID);
 
             var tokenPayload = new LoginTokenDetail
             {
@@ -117,9 +118,7 @@ namespace Application.Services
                 BranchID = result.BranchID,
                 RoleID = result.RoleID,
                 PasswordAge = result.PasswordAge,
-                PasswordChangeReminderDays = result.PasswordChangeReminderDays,
-                SubscriptionExpired = access.SubscriptionExpired,
-                RedirectToRenewal = access.RedirectToRenewal
+                PasswordChangeReminderDays = result.PasswordChangeReminderDays
                 //IsHR = result.RoleID == (int)LoginType.TenantAdmin || result.RoleID == (int)LoginType.SuperAdmin,
                 //IsRM = hierarchy.IsRM,
                 //IsCH = hierarchy.IsCH
@@ -137,7 +136,7 @@ namespace Application.Services
             await _accountMailService.SendForgotPasswordOtpAsync(result);
 
             return new ResponseJson(new Meta(1, $"Please check your email {MaskEmail(result.EmailID)} and proceed as instructed."),
-                new { EmailID = result.EmailID });
+                new { EmailID = MaskEmail(result.EmailID) });
         }
         public async Task<ResponseJson> ResetPassword(ResetPasswordRequest request)
         {
@@ -146,7 +145,7 @@ namespace Application.Services
             if (result == null)
                 return new ResponseJson(new Meta(0, "Failed to reset password"));
 
-            await _accountMailService.SendPasswordChangedAsync(result);
+            await TrySendPasswordChangedAsync(result);
 
             return new ResponseJson(new Meta(1, "Password updated successfully"));
         }
@@ -158,10 +157,22 @@ namespace Application.Services
             if (result == null)
                 throw new AppException("Failed to change password");
 
-            await _accountMailService.SendPasswordChangedAsync(result);
+            await TrySendPasswordChangedAsync(result);
 
             return new ResponseJson(new Meta(1, "Password updated successfully"));
         }
+        private async Task TrySendPasswordChangedAsync(LoginResultDto result)
+        {
+            try
+            {
+                await _accountMailService.SendPasswordChangedAsync(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not send the password change notification for user {UserLoginId}.", result.UserLoginID);
+            }
+        }
+
         public async Task<ResponseJson> LoginOtpRegenerate(LoginOTPRegenerateRequest request)
         {
             var result = await _authenticationDbService.LoginOtpRegenerateAsync(request);
@@ -195,10 +206,10 @@ namespace Application.Services
 
             return new ResponseJson(new Meta(1, "Logout successfully"));
         }
-        private async Task<LoginAccessResult> ValidateTenantAccessAsync(int TenantId, int roleId)
+        private async Task ValidateTenantAccessAsync(int TenantId, int roleId)
         {
             if (roleId == (int)LoginType.SuperAdmin)
-                return new LoginAccessResult();
+                return;
 
             var TenantAccess = await _authenticationDbService.GetLoginTenantAccessAsync(TenantId);
             var today = DateTime.Today;
@@ -212,13 +223,6 @@ namespace Application.Services
             if (TenantAccess.TenantValidUpto.HasValue && TenantAccess.TenantValidUpto.Value.Date < today)
                 throw new AppException("Tenant registration has expired. Please contact administrator.");
 
-            var subscriptionExpired = TenantAccess.SubscriptionEndDate.HasValue && TenantAccess.SubscriptionEndDate.Value.Date.AddDays(TenantAccess.GracePeriodDays) < today;
-
-            return new LoginAccessResult
-            {
-                SubscriptionExpired = subscriptionExpired,
-                RedirectToRenewal = subscriptionExpired
-            };
         }
         private static string MaskEmail(string email)
         {
@@ -232,11 +236,6 @@ namespace Application.Services
             var maskedLocal = localPart.Length <= 4 ? localPart[..1] + new string('*', Math.Max(localPart.Length - 1, 0)) : localPart[..2] + new string('*', localPart.Length - 4) + localPart[^2..];
 
             return maskedLocal + domainPart;
-        }
-        private sealed class LoginAccessResult
-        {
-            public bool SubscriptionExpired { get; init; }
-            public bool RedirectToRenewal { get; init; }
         }
     }
 }

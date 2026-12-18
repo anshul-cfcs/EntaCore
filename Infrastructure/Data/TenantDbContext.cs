@@ -54,6 +54,8 @@ public partial class TenantDbContext : DbContext
 
     public virtual DbSet<TenantCountryMaster> TenantCountryMasters { get; set; }
 
+    public virtual DbSet<TenantRoleMaster> TenantRoleMasters { get; set; }
+
     public virtual DbSet<TenantStateMaster> TenantStateMasters { get; set; }
 
     public virtual DbSet<WorkAssignmentMaster> WorkAssignmentMasters { get; set; }
@@ -339,6 +341,9 @@ public partial class TenantDbContext : DbContext
                 .HasMaxLength(200)
                 .IsUnicode(false)
                 .HasColumnName("EmailID");
+            entity.Property(e => e.EmployeeCode)
+                .HasMaxLength(50)
+                .IsUnicode(false);
             entity.Property(e => e.FirstName)
                 .HasMaxLength(100)
                 .IsUnicode(false);
@@ -365,6 +370,7 @@ public partial class TenantDbContext : DbContext
             entity.Property(e => e.ProfilePhoto)
                 .HasMaxLength(500)
                 .IsUnicode(false);
+            entity.Property(e => e.RoleId).HasColumnName("RoleID");
             entity.Property(e => e.SignatureImage)
                 .HasMaxLength(500)
                 .IsUnicode(false);
@@ -566,6 +572,26 @@ public partial class TenantDbContext : DbContext
             entity.Property(e => e.IsActive).HasDefaultValue(true, "DF__CountryMa__IsAct__67DE6983");
             entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<TenantRoleMaster>(entity =>
+        {
+            entity.HasKey(e => e.RoleId).HasName("PK__Tenant_R__8AFACE3AF55E61AA");
+
+            entity.ToTable("Tenant_RoleMaster");
+
+            entity.Property(e => e.RoleId)
+                .ValueGeneratedNever()
+                .HasColumnName("RoleID");
+            entity.Property(e => e.Description)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.RoleCode)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.RoleName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<TenantStateMaster>(entity =>

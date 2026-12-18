@@ -154,7 +154,6 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.AadharNo)
                 .HasMaxLength(100)
                 .IsUnicode(false);
-            entity.Property(e => e.BranchId).HasColumnName("BranchID");
             entity.Property(e => e.CareOfPersonName)
                 .HasMaxLength(300)
                 .IsUnicode(false);
@@ -164,6 +163,7 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.Comments)
                 .HasMaxLength(1000)
                 .IsUnicode(false);
+            entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("(getdate())", "DF__EmployeeM__Creat__7A672E12")
                 .HasColumnType("datetime");

@@ -19,6 +19,9 @@ namespace Infrastructure.Helpers
             public const string MailConfigList = "dbo.MailConfigList";
             public const string MailConfigDetail = "dbo.MailConfigDetail";
             public const string MailConfigInsUpdt = "dbo.MailConfigInsUpdt";
+            public const string TenantDelete = "dbo.TenantDelete";
+            public const string AdminDelete = "dbo.AdminDelete";
+            public const string MailConfigDelete = "dbo.MailConfigDelete";
         }
         public static class Account
         {
@@ -36,12 +39,28 @@ namespace Infrastructure.Helpers
             public const string DocumentDetail = "dbo.DocumentDetail";
             public const string DocumentInsUpdt = "dbo.DocumentInsUpdt";
 
+            public const string DocumentAccessLogUpdt = "dbo.DocumentAccessLogUpdt";
+            public const string DocumentAccessLogList = "dbo.DocumentAccessLogList";
+            public const string DocumentUpdateLogList = "dbo.DocumentUpdateLogList";
+
             public const string ImprovementList = "dbo.ImprovementList";
             public const string ImprovementDetail = "dbo.ImprovementDetail";
             public const string ImprovementInsUpdt = "dbo.ImprovementInsUpdt";
         }
+        public static class Dropdown
+        {
+            public const string InitialDropdown = "dbo.InitialDropdown";
+            public const string ddlPlant = "dbo.ddlPlant";
+            public const string ddlDocumentSubCategory = "dbo.ddlDocumentSubCategory";
+            public const string ddlDocumentSubCategoryLevel2 = "dbo.ddlDocumentSubCategoryLevel2";
+        }
         public static class Master
         {
+            public const string UserList = "dbo.UserList";
+            public const string UserInsUpdt = "dbo.UserInsUpdt";
+            public const string UserDetail = "dbo.UserDetail";
+            public const string UserDelete = "dbo.UserDelete";
+
             public const string CompanyList = "dbo.CompanyList";
             public const string CompanyInsUpdt = "dbo.CompanyInsUpdt";
             public const string CompanyDetail = "dbo.CompanyDetail";

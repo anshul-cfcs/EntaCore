@@ -12,6 +12,8 @@ namespace Application.Interfaces.Database.DMS
         Task<Guid> DocumentAccessLogUpdtAsync(DocumentAccessLogUpdtRequest request, string? ipAddress);
         Task<PagedResult<DocumentAccessLogListResult>> GetDocumentAccessLogListAsync(DocumentAccessLogListRequest request);
 
+        Task<IReadOnlyList<DocumentUpdateLogListResult>> GetDocumentUpdateLogListAsync(Guid DocumentID);
+
         Task<PagedResult<ImprovementListResult>> GetImprovementListAsync(ImprovementListRequest request);
         Task<ImprovementDetailResult?> GetImprovementDetailAsync(Guid ImprovementID);
         Task<Guid> ImprovementInsUpdtAsync(ImprovementInsUpdtRequest request);

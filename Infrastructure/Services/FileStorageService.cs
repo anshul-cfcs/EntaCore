@@ -6,7 +6,7 @@ namespace Infrastructure.Services
 {
     public class FileStorageService(ILogger<FileStorageService> logger) : IFileStorageService
     {
-        public async Task<string> UploadBase64FileAsync(string base64File, string folderPath, string[] allowedExtensions, double maxFileSizeInMb)
+        public async Task<string> UploadBase64FileAsync(string base64File, string folderPath, string[] allowedExtensions, double maxFileSizeInMb, bool useGuidFileName = false)
         {
             if (string.IsNullOrWhiteSpace(base64File)) throw new AppException("File is required.");
 
@@ -26,7 +26,10 @@ namespace Infrastructure.Services
 
             if (string.IsNullOrWhiteSpace(fileExtension)) throw new AppException("Could not determine file extension.");
 
-            var fileName = $"{DateTime.UtcNow:yyyyMMddHHmmssfff}_{Guid.NewGuid():N}.{fileExtension}";
+            var fileId = Guid.NewGuid().ToString("N");
+            var fileName = useGuidFileName
+                ? $"{fileId}.{fileExtension}"
+                : $"{DateTime.UtcNow:yyyyMMddHHmmssfff}_{fileId}.{fileExtension}";
             var filePath = Path.Combine(folderPath, fileName);
 
             var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None,

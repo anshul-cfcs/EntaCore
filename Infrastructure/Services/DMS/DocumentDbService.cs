@@ -89,10 +89,24 @@ namespace Infrastructure.Services.DMS
                     request.SubCatID2,
                     DocumentValidUpto = request.DocumentValidUpto.ToDateTime(TimeOnly.MinValue),
                     request.Remark,
-                    request.FileCount,
+                    FileCount = files.Count,
                     UserEmployeeID = _currentUserService.GetEmployeeId()
                 });
-                parameters.Add("DocumentJson", JsonSerializer.Serialize(files), DbType.AnsiString, size: -1);
+                var fileMetadata = files.Select(item => new
+                {
+                    item.DocumentID,
+                    File = new
+                    {
+                        item.File.FileID,
+                        item.File.DocTypeID,
+                        item.File.FileName,
+                        item.File.OriginalFileName,
+                        item.File.ValidUpto,
+                        item.File.OrderNo,
+                        item.File.FileSize
+                    }
+                });
+                parameters.Add("DocumentJson", JsonSerializer.Serialize(fileMetadata), DbType.AnsiString, size: -1);
 
                 await using var transaction = await connection.BeginTransactionAsync();
                 var documentId = await connection.QuerySingleOrDefaultAsync<Guid>(
@@ -136,10 +150,8 @@ namespace Infrastructure.Services.DMS
 
         public async Task<DocumentDetailResult?> GetDocumentDetailAsync(Guid DocumentID)
         {
-            var parameters = new { DocumentID, UserLoginID = _currentUserService.GetUserLoginId() };
             await using var connection = await _connectionFactory.CreateConnectionAsync();
-            using var results = await connection.QueryMultipleAsync(StoredProcudures.Document.DocumentDetail,
-                parameters, commandType: CommandType.StoredProcedure);
+            using var results = await QueryDocumentDetailAsync(connection, DocumentID);
 
             var result = await results.ReadSingleOrDefaultAsync<DocumentDetailResult>();
             if (result is null)
@@ -223,8 +235,7 @@ namespace Infrastructure.Services.DMS
             if (fileExists == 0)
                 throw new AppException("The file was not found for this document.", 404);
 
-            var accessLogId = await connection.QuerySingleOrDefaultAsync<Guid>(
-                DocumentAccessLogUpdtProcedure, parameters, transaction, commandType: CommandType.StoredProcedure);
+            var accessLogId = await connection.QuerySingleOrDefaultAsync<Guid>(StoredProcudures.Document.DocumentAccessLogUpdt, parameters, transaction, commandType: CommandType.StoredProcedure);
             if (accessLogId == Guid.Empty)
                 throw new AppException("The document access log could not be saved.", 500);
 
@@ -244,7 +255,7 @@ namespace Infrastructure.Services.DMS
                 request.PlantID,
                 request.DepartmentID,
                 request.DocTypeID,
-                request.CategoryID,
+                request.CategoryID,  
                 request.PageNo,
                 request.PageSize,
                 SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
@@ -253,8 +264,7 @@ namespace Infrastructure.Services.DMS
             };
 
             await using var connection = await _connectionFactory.CreateConnectionAsync();
-            using var results = await connection.QueryMultipleAsync(
-                DocumentAccessLogListProcedure, parameters, commandType: CommandType.StoredProcedure);
+            using var results = await connection.QueryMultipleAsync(StoredProcudures.Document.DocumentAccessLogList, parameters, commandType: CommandType.StoredProcedure);
             var totalCount = await results.ReadSingleAsync<int>();
             var items = await results.ReadAsync<DocumentAccessLogListResult>();
 
@@ -264,6 +274,28 @@ namespace Infrastructure.Services.DMS
                 NextPageAvailable = (long)request.PageNo * request.PageSize < totalCount,
                 Items = items.AsList()
             };
+        }
+        public async Task<IReadOnlyList<DocumentUpdateLogListResult>> GetDocumentUpdateLogListAsync(Guid DocumentID)
+        {
+            await using var connection = await _connectionFactory.CreateConnectionAsync();
+            await connection.OpenAsync();
+
+            // Use the caller-aware document detail procedure before querying its history.
+            using (var document = await QueryDocumentDetailAsync(connection, DocumentID))
+            {
+                if (await document.ReadSingleOrDefaultAsync<DocumentDetailResult>() is null)
+                    throw new AppException("Document not found.", 404);
+            }
+
+            var history = await connection.QueryAsync<DocumentUpdateLogListResult>(
+                StoredProcudures.Document.DocumentUpdateLogList, new { DocumentID }, commandType: CommandType.StoredProcedure);
+            return history.AsList();
+        }
+
+        private Task<SqlMapper.GridReader> QueryDocumentDetailAsync(IDbConnection connection, Guid DocumentID)
+        {
+            var parameters = new { DocumentID, UserLoginID = _currentUserService.GetUserLoginId() };
+            return connection.QueryMultipleAsync(StoredProcudures.Document.DocumentDetail, parameters, commandType: CommandType.StoredProcedure);
         }
 
         public async Task<PagedResult<ImprovementListResult>> GetImprovementListAsync(ImprovementListRequest request)

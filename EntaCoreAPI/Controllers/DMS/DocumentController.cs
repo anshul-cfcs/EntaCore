@@ -91,6 +91,19 @@ namespace EntaCoreAPI.Controllers.DMS
             }
         }
 
+        [HttpPost("DocumentUpdateLogList/{DocumentID:Guid}")]
+        public async Task<IActionResult> DocumentUpdateLogList(Guid DocumentID)
+        {
+            try
+            {
+                return Ok(await _documentService.GetDocumentUpdateLogListAsync(DocumentID));
+            }
+            catch (AppException ex)
+            {
+                return StatusCode(ex.StatusCode, new { message = ex.Message });
+            }
+        }
+
 
 
         [HttpPost("ImprovementList")]

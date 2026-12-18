@@ -10,11 +10,12 @@ using Infrastructure.Helpers;
 using Infrastructure.Options;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
 using System.ComponentModel.Design;
 using System.Data;
-using static System.Net.WebRequestMethods;
+using System.Data.Common;
 
 namespace Infrastructure.Services
 {
@@ -26,14 +27,16 @@ namespace Infrastructure.Services
         private readonly ITenantFolderService _TenantFolderService;
         private readonly IFileStorageService _fileStorageService;
         private readonly FileUploadOptions _fileUploadOptions;
+        private readonly ILogger<SuperAdminTenantDbService> _logger;
 
-        public SuperAdminTenantDbService(CoreDbContext context, IDapperConnectionFactory connectionFactory, ITenantFolderService TenantFolderService, IFileStorageService fileStorageService, IOptions<FileUploadOptions> fileUploadOptions)
+        public SuperAdminTenantDbService(CoreDbContext context, IDapperConnectionFactory connectionFactory, ITenantFolderService TenantFolderService, IFileStorageService fileStorageService, IOptions<FileUploadOptions> fileUploadOptions, ILogger<SuperAdminTenantDbService> logger)
         {
             _connectionFactory = connectionFactory;
             _context = context;
             _fileStorageService = fileStorageService;
             _TenantFolderService = TenantFolderService;
             _fileUploadOptions = fileUploadOptions.Value;
+            _logger = logger;
         }
         //------------------------ Tenant ----------------------------------------------- 
         public async Task<PagedResult<TenantListDto>> GetTenantListAsync(TenantFilters filter)
@@ -68,152 +71,168 @@ namespace Infrastructure.Services
                 throw new AppException(ex.Message, statusCode: 401);
             }
         }
+        public Task<bool> DeleteTenantAsync(int tenantId, long loginUserId) =>
+            DeleteAsync(StoredProcudures.SuperAdmin.TenantDelete, new { TenantID = tenantId, LoginUserID = loginUserId });
+
+        public Task<bool> DeleteAdminAsync(long userLoginId, long loginUserId) =>
+            DeleteAsync(StoredProcudures.SuperAdmin.AdminDelete, new { UserLoginID = userLoginId, LoginUserID = loginUserId });
+
+        public Task<bool> DeleteMailConfigAsync(Guid mailConfigurationId, long loginUserId) =>
+            DeleteAsync(StoredProcudures.SuperAdmin.MailConfigDelete, new { MailConfigurationID = mailConfigurationId, LoginUserID = loginUserId });
+
+        private async Task<bool> DeleteAsync(string procedure, object parameters)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+            try
+            {
+                return await connection.QuerySingleAsync<bool>(procedure, parameters, commandType: CommandType.StoredProcedure);
+            }
+            catch (SqlException ex) when (ex.Number == 50000)
+            {
+                throw new AppException(ex.Message, ex.State == 10 ? 403 : 400);
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                throw new AppException("This record is in use and could not be deleted.", 409);
+            }
+            catch (SqlException ex) when (ex.Number == 2812)
+            {
+                throw new AppException("The delete operation is unavailable.", 503);
+            }
+        }
+
         public async Task<TenantDetailDto?> GetTenantDetailAsync(int TenantID)
         {
             using var connection = _connectionFactory.CreateConnection();
-            return await connection.QuerySingleOrDefaultAsync<TenantDetailDto>(StoredProcudures.SuperAdmin.GetTenantDetail, new { TenantID }, commandType: CommandType.StoredProcedure);
+            var tenant = await connection.QuerySingleOrDefaultAsync<TenantDetailDto>(StoredProcudures.SuperAdmin.GetTenantDetail, new { TenantID }, commandType: CommandType.StoredProcedure);
+            if (tenant is null)
+                return null;
+
+            return tenant;
         }
         public async Task<int> CreateTenantAsync(TenantInsUpdtRequest request, long LoginUserId)
         {
-            request.Tenant.TenantCode = await GenerateTenantCodeAsync(request.Tenant.TenantName);
+            var tenantCode = await GenerateTenantCodeAsync(request.Tenant.TenantName);
+            _TenantFolderService.EnsureDefaultTenantFolders(tenantCode);
 
-            _TenantFolderService.EnsureDefaultTenantFolders(request.Tenant.TenantCode);
-            if (!string.IsNullOrWhiteSpace(request.Tenant.TenantLogo))
-            {
-                var logoFolderPath = _TenantFolderService.EnsureSubFolder(request.Tenant.TenantCode, TenantFolderNames.Logo);
-
-                var fileName = await _fileStorageService.UploadBase64FileAsync(request.Tenant.TenantLogo, logoFolderPath, _fileUploadOptions.AllowedExtensions.ToArray(), _fileUploadOptions.MaxSizeMb);
-
-                if (!string.IsNullOrWhiteSpace(fileName))
-                {
-                    request.Tenant.TenantLogo = _TenantFolderService.GetFileUrl(request.Tenant.TenantCode, TenantFolderNames.Logo, fileName);
-                }
-            }
-
-            var parameters = new
-            {
-                request.TenantID,
-                request.Tenant.TenantCode,
-                request.Tenant.TenantName,
-                request.Tenant.LegalName,
-                request.Tenant.TenantLogo,
-                request.Tenant.SubTitle,
-                request.Tenant.RegistrationNo,
-                request.Tenant.Gstno,
-                request.Tenant.AddressLine1,
-                request.Tenant.AddressLine2,
-                request.Tenant.CityName,
-                request.Tenant.Pin,
-                request.Tenant.StateId,
-                request.Tenant.CountryId,
-                request.Tenant.Phone,
-                request.Tenant.Mobile,
-                request.Tenant.MailId,
-                request.Tenant.WebsiteUrl,
-                request.Tenant.PrimaryContactName,
-                request.Tenant.PrimaryContactPhone,
-                request.Tenant.PrimaryContactEmail,
-                request.Tenant.TimeZoneId,
-                request.Tenant.BaseUtcOffsetSec,
-                request.Tenant.CurrencyId,
-                request.Tenant.GracePeriodDays,
-                request.Tenant.MaxBranches,
-                request.Tenant.MaxUsers,
-                request.Tenant.IsTrial,
-                request.Tenant.TenantStatus,
-                request.Tenant.IsActive,
-                request.Tenant.TenantValidFrom,
-                request.Tenant.TenantValidUpto,
-                request.Tenant.FinancialYearStartMonth,
-                request.Tenant.IsDMS,
-                request.Tenant.IsCase,
-                request.Tenant.IsCompliance,
-                request.Tenant.IsTrading,
-                request.Tenant.IsBulkMail,
-                LoginUserId
-            };
-
-            using var connection = _connectionFactory.CreateConnection();
-            var Tenantid=0;
-            try
-            {
-                Tenantid = await connection.QuerySingleOrDefaultAsync<int>(StoredProcudures.SuperAdmin.TenantInsUpdt, parameters, commandType: CommandType.StoredProcedure);
-            }
-            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
-            {
-                throw new AppException(ex.Message, statusCode: 401);
-            }
-            return Tenantid;
+            return await SaveTenantAsync(request, tenantCode, LoginUserId);
         }
-        public async Task<int> UpdateTenantAsync(TenantInsUpdtRequest request, long LoginUserId)
+
+        public Task<int> UpdateTenantAsync(TenantInsUpdtRequest request, long LoginUserId)
+            => SaveTenantAsync(request, request.Tenant.TenantCode, LoginUserId);
+
+        private async Task<int> SaveTenantAsync(TenantInsUpdtRequest request, string? tenantCode, long LoginUserId)
         {
-            if (!string.IsNullOrWhiteSpace(request.Tenant.TenantLogo))
-            {
-                var logoFolderPath = _TenantFolderService.EnsureSubFolder(request.Tenant.TenantCode, TenantFolderNames.Logo);
+            string? uploadedLogoPath = null;
+            var commitStarted = false;
 
-                var fileName = await _fileStorageService.UploadBase64FileAsync(request.Tenant.TenantLogo, logoFolderPath, _fileUploadOptions.AllowedExtensions.ToArray(), _fileUploadOptions.MaxSizeMb);
-
-                if (!string.IsNullOrWhiteSpace(fileName))
-                {
-                    request.Tenant.TenantLogo = _TenantFolderService.GetFileUrl(request.Tenant.TenantCode, TenantFolderNames.Logo, fileName);
-                }
-            }
-
-            var parameters = new
-            {
-                request.TenantID,
-                request.Tenant.TenantCode,
-                request.Tenant.TenantName,
-                request.Tenant.LegalName,
-                request.Tenant.TenantLogo,
-                request.Tenant.SubTitle,
-                request.Tenant.RegistrationNo,
-                request.Tenant.Gstno,
-                request.Tenant.AddressLine1,
-                request.Tenant.AddressLine2,
-                request.Tenant.CityName,
-                request.Tenant.Pin,
-                request.Tenant.StateId,
-                request.Tenant.CountryId,
-                request.Tenant.Phone,
-                request.Tenant.Mobile,
-                request.Tenant.MailId,
-                request.Tenant.WebsiteUrl,
-                request.Tenant.PrimaryContactName,
-                request.Tenant.PrimaryContactPhone,
-                request.Tenant.PrimaryContactEmail,
-                request.Tenant.TimeZoneId,
-                request.Tenant.BaseUtcOffsetSec,
-                request.Tenant.CurrencyId,
-                request.Tenant.GracePeriodDays,
-                request.Tenant.MaxBranches,
-                request.Tenant.MaxUsers,
-                request.Tenant.IsTrial,
-                request.Tenant.TenantStatus,
-                request.Tenant.IsActive,
-                request.Tenant.TenantValidFrom,
-                request.Tenant.TenantValidUpto,
-                request.Tenant.FinancialYearStartMonth,
-                request.Tenant.IsDMS,
-                request.Tenant.IsCase,
-                request.Tenant.IsCompliance,
-                request.Tenant.IsTrading,
-                request.Tenant.IsBulkMail,
-                LoginUserId
-            };
-
-            using var connection = _connectionFactory.CreateConnection();
-            var Tenantid = 0;
             try
             {
-                Tenantid = await connection.QuerySingleOrDefaultAsync<int>(StoredProcudures.SuperAdmin.TenantInsUpdt, parameters, commandType: CommandType.StoredProcedure);
+                var tenantLogo = request.Tenant.TenantLogo;
+                if (tenantLogo is null && request.TenantID > 0)
+                {
+                    var existingLogo = await _context.TenantMasters.AsNoTracking()
+                        .Where(x => x.TenantId == request.TenantID)
+                        .Select(x => x.TenantLogo)
+                        .SingleOrDefaultAsync();
+                    tenantLogo = Path.GetFileName(existingLogo);
+                }
+                else if (!string.IsNullOrWhiteSpace(tenantLogo))
+                {
+                    if (string.IsNullOrWhiteSpace(tenantCode))
+                        throw new AppException("Tenant code is required.");
+
+                    var folder = _TenantFolderService.EnsureSubFolder(tenantCode, TenantFolderNames.Logo);
+                    var logoExtensions = _fileUploadOptions.AllowedExtensions
+                        .Where(extension => extension.Equals("png", StringComparison.OrdinalIgnoreCase) || extension.Equals("jpg", StringComparison.OrdinalIgnoreCase))
+                        .ToArray();
+                    var fileName = await _fileStorageService.UploadBase64FileAsync(tenantLogo, folder, logoExtensions, _fileUploadOptions.MaxSizeMb, useGuidFileName: true);
+                    uploadedLogoPath = Path.Combine(folder, fileName);
+                    tenantLogo = fileName;
+                }
+
+                var parameters = new
+                {
+                    request.TenantID,
+                    TenantCode = tenantCode,
+                    request.Tenant.TenantName,
+                    request.Tenant.LegalName,
+                    TenantLogo = tenantLogo,
+                    request.Tenant.SubTitle,
+                    request.Tenant.RegistrationNo,
+                    request.Tenant.Gstno,
+                    request.Tenant.AddressLine1,
+                    request.Tenant.AddressLine2,
+                    request.Tenant.CityName,
+                    request.Tenant.Pin,
+                    request.Tenant.StateId,
+                    request.Tenant.CountryId,
+                    request.Tenant.Phone,
+                    request.Tenant.Mobile,
+                    request.Tenant.MailId,
+                    request.Tenant.WebsiteUrl,
+                    request.Tenant.PrimaryContactName,
+                    request.Tenant.PrimaryContactPhone,
+                    request.Tenant.PrimaryContactEmail,
+                    request.Tenant.TimeZoneId,
+                    request.Tenant.BaseUtcOffsetSec,
+                    request.Tenant.CurrencyId,
+                    request.Tenant.GracePeriodDays,
+                    request.Tenant.MaxBranches,
+                    request.Tenant.MaxUsers,
+                    request.Tenant.IsTrial,
+                    request.Tenant.TenantStatus,
+                    request.Tenant.IsActive,
+                    request.Tenant.TenantValidFrom,
+                    request.Tenant.TenantValidUpto,
+                    request.Tenant.FinancialYearStartMonth,
+                    request.Tenant.IsDMS,
+                    request.Tenant.IsCase,
+                    request.Tenant.IsCompliance,
+                    request.Tenant.IsTrading,
+                    request.Tenant.IsBulkMail,
+                    LoginUserId
+                };
+
+                await using var connection = (DbConnection)_connectionFactory.CreateConnection();
+                await connection.OpenAsync();
+                await using var transaction = await connection.BeginTransactionAsync();
+
+                var tenantId = await connection.QuerySingleOrDefaultAsync<int>(
+                    StoredProcudures.SuperAdmin.TenantInsUpdt, parameters, transaction, commandType: CommandType.StoredProcedure);
+                if (tenantId <= 0)
+                    throw new AppException("The tenant database did not confirm the save.", 500);
+
+                commitStarted = true;
+                await transaction.CommitAsync();
+                return tenantId;
             }
-            catch (SqlException ex) when (ex.Number == 50000 && ex.State == 10)
+            catch (Exception ex)
             {
-                throw new AppException(ex.Message, statusCode: 401);
+                if (commitStarted)
+                {
+                    // The database might have committed before the connection reported a failure.
+                    _logger.LogWarning(ex, "Tenant save completion could not be confirmed for tenant code {TenantCode}.", tenantCode);
+                }
+                else if (uploadedLogoPath is not null)
+                {
+                    try
+                    {
+                        File.Delete(uploadedLogoPath);
+                    }
+                    catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+                    {
+                        _logger.LogWarning(cleanupError, "Could not remove failed tenant logo upload {Path}.", uploadedLogoPath);
+                    }
+                }
+
+                if (ex is SqlException { Number: 50000, State: 10 })
+                    throw new AppException(ex.Message, statusCode: 401);
+
+                throw;
             }
-            return Tenantid;
         }
+
         private async Task<string> GenerateTenantCodeAsync(string TenantName)
         {
             var namePrefix = BuildTenantCodePrefix(TenantName);
@@ -292,7 +311,7 @@ namespace Infrastructure.Services
                 throw new AppException(ex.Message, statusCode: 401);
             }
         }
-        public async Task<AdminDetailDto?> GetAdminDetailAsync(int adminID)
+        public async Task<AdminDetailDto?> GetAdminDetailAsync(long adminID)
         {
             using var connection = _connectionFactory.CreateConnection();
             return await connection.QuerySingleOrDefaultAsync<AdminDetailDto>(StoredProcudures.SuperAdmin.AdminDetail, new { adminID }, commandType: CommandType.StoredProcedure);

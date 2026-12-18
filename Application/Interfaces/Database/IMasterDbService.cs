@@ -5,6 +5,11 @@ namespace Application.Interfaces.Database
 {
     public interface IMasterDbService
     {
+        Task<PagedResult<UserList>> GetUserListAsync(UserListRequest request);
+        Task<UserInsUpdtResult> UserInsUpdtAsync(UserInsUpdt request);
+        Task<UserDetail?> GetUserDetailAsync(Guid EmployeeID);
+        Task<bool> DeleteUserAsync(Guid EmployeeID);
+
         Task<PagedResult<CompanyList>> GetCompanyListAsync(MasterListRequest request);
         Task<int> CompanyInsUpdtAsync(CompanyInsUpdt request);
         Task<CompanyDetail?> GetCompanyDetailAsync(int CompanyID);

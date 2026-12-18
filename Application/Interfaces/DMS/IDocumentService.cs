@@ -14,6 +14,8 @@ namespace Application.Interfaces.DMS
         Task<ResponseJson> DocumentAccessLogUpdtAsync(DocumentAccessLogUpdtRequest request, string? ipAddress);
         Task<PagingMeta> GetDocumentAccessLogListAsync(DocumentAccessLogListRequest request);
 
+        Task<ResponseJson> GetDocumentUpdateLogListAsync(Guid DocumentID);
+
         Task<PagingMeta> GetImprovementListAsync(ImprovementListRequest request);
         Task<ResponseJson> GetImprovementDetailAsync(Guid ImprovementID);
         Task<ResponseJson> ImprovementInsUpdtAsync(ImprovementInsUpdtRequest request);

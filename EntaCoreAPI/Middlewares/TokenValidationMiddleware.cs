@@ -122,11 +122,18 @@ namespace EntaCoreAPI.Middlewares
 
                 var hashedTokenBytes = encryptionService.GenerateAuthTokenHash(authCode);
 
-                var userLogin = await dbContext.UserLogins.AsNoTracking().FirstOrDefaultAsync(x =>
-                        x.UserLoginId == userLoginId &&
-                        x.IsActive &&
-                        x.LoginActive &&
-                        !x.IsDeleted);
+                var hasValidTenantId = int.TryParse(TenantIdValue, out var tokenTenantId) && tokenTenantId > 0;
+                var userLogin = await dbContext.UserLogins.AsNoTracking()
+                    .Where(x => x.UserLoginId == userLoginId && x.IsActive && x.LoginActive && !x.IsDeleted)
+                    .Select(x => new
+                    {
+                        x.CurrentToken,
+                        x.RoleId,
+                        HasTenantAccess = hasValidTenantId && dbContext.EmployeeMasters.Any(employee =>
+                            employee.EmployeeId == x.EmployeeId && employee.TenantId == tokenTenantId &&
+                            employee.IsActive == true && employee.IsDeleted != true)
+                    })
+                    .FirstOrDefaultAsync();
 
                 if (userLogin == null)
                 {
@@ -145,7 +152,7 @@ namespace EntaCoreAPI.Middlewares
                     await WriteUnauthorized(context, "Your access has changed. Please sign in again.");
                     return;
                 }
-                if (tokenRoleId != (int)LoginType.SuperAdmin && (!int.TryParse(TenantIdValue, out var tokenTenantId) || tokenTenantId <= 0 || userLogin.Employee.TenantId != tokenTenantId || userLogin.Employee.IsActive != true || userLogin.Employee.IsDeleted == true))
+                if (tokenRoleId != (int)LoginType.SuperAdmin && !userLogin.HasTenantAccess)
                 {
                     await WriteUnauthorized(context, "Your tenant access has changed. Please sign in again.");
                     return;
