@@ -12,7 +12,7 @@ namespace Application.Interfaces.Database
         Task<int> UpdateTenantAsync(TenantInsUpdtRequest request, long LoginUserId);
 
         //------------------------ Tenant Admin ---------------------------- 
-        Task<AdminInsUpdtResultDto> AdminInsUpdtAsync(AdminInsUpdtRequestDto request, long updatedByUserLoginId);
+        Task<AdminInsUpdtResultDto> AdminInsUpdtAsync(AdminInsUpdtRequestDto request, long updatedByUserLoginId, Guid updatedByEmployeeId);
         Task<PagedResult<AdminListDto>> GetAdminListAsync(AdminListFilterDto filter);
         Task<AdminDetailDto?> GetAdminDetailAsync(long adminID);
         //------------------------ Tenant Mail Configuration ---------------------------- 

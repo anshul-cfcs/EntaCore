@@ -140,7 +140,10 @@ namespace Application.Services
             if (loginUserID <= 0) throw new AppException("Invalid login user.");
 
             var isCreate = request.UserID == 0;
-            var result = await _dbService.AdminInsUpdtAsync(request, loginUserID);
+            var loginEmployeeId = _currentUserService.GetEmployeeId();
+            if (loginEmployeeId == Guid.Empty) throw new AppException("Invalid employee identity.", 401);
+
+            var result = await _dbService.AdminInsUpdtAsync(request, loginUserID, loginEmployeeId);
 
             if (request.SendSetPasswordLinkOnEmail)
             {
@@ -241,7 +244,7 @@ namespace Application.Services
         {
             if (request.TenantId <= 0) throw new AppException("Invalid Tenant id.");
             if (string.IsNullOrWhiteSpace(request.SenderMailId)) throw new AppException("Sender mail id is required.");
-            if (!request.SenderMailId.Contains("@")) throw new AppException("Invalid sender mail id.");
+            //if (!request.SenderMailId.Contains("@")) throw new AppException("Invalid sender mail id.");
             if (string.IsNullOrWhiteSpace(request.SenderPasswordHash)) throw new AppException("Sender password is required.");
             if (string.IsNullOrWhiteSpace(request.Smtpserver)) throw new AppException("SMTP server is required.");
             if (request.Smtpport <= 0) throw new AppException("SMTP port is required.");

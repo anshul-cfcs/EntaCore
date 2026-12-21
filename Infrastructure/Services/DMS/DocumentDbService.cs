@@ -19,9 +19,6 @@ namespace Infrastructure.Services.DMS
 {
     public class DocumentDbService : IDocumentDbService
     {
-        private const string DocumentAccessLogUpdtProcedure = "dbo.DocumentAccessLogUpdt";
-        private const string DocumentAccessLogListProcedure = "dbo.DocumentAccessLogList";
-
         private readonly ITenantDapperConnectionFactory _connectionFactory;
         private readonly CoreDbContext _context;
         private readonly ITenantFolderService _TenantFolderService;
@@ -48,9 +45,9 @@ namespace Infrastructure.Services.DMS
             ArgumentNullException.ThrowIfNull(files);
             var tenantId = _currentUserService.GetTenantId();
             var tenantCode = await _context.TenantMasters
-                .Where(tenant => tenant.TenantId == tenantId && tenant.IsActive && !tenant.IsDeleted)
-                .Select(tenant => tenant.TenantCode)
-                .SingleOrDefaultAsync();
+                            .Where(tenant => tenant.TenantId == tenantId && tenant.IsActive && !tenant.IsDeleted)
+                            .Select(tenant => tenant.TenantCode)
+                            .SingleOrDefaultAsync();
             if (string.IsNullOrWhiteSpace(tenantCode))
                 throw new AppException("Tenant access is unavailable.", 403);
 
@@ -71,8 +68,7 @@ namespace Infrastructure.Services.DMS
                     if (string.IsNullOrWhiteSpace(file.FileBase64))
                         throw new AppException($"File content is required for '{file.OriginalFileName}'.");
 
-                    file.FileName = await _fileStorageService.UploadBase64FileAsync(file.FileBase64, folderPath,
-                        allowedExtensions, _fileUploadOptions.MaxSizeMb);
+                    file.FileName = await _fileStorageService.UploadBase64FileAsync(file.FileBase64, folderPath, allowedExtensions, _fileUploadOptions.MaxSizeMb);
                     uploadedPaths.Add(Path.Combine(folderPath, file.FileName));
                     file.FileSize = _fileStorageService.GetFileSizeFromBase64(file.FileBase64);
                 }
@@ -123,7 +119,6 @@ namespace Infrastructure.Services.DMS
             {
                 if (commitStarted)
                 {
-                    // A lost commit acknowledgment can leave committed rows referring to these files.
                     _logger.LogWarning(ex, "Document save completion could not be confirmed for tenant {TenantId}.", tenantId);
                 }
                 else
@@ -170,15 +165,15 @@ namespace Infrastructure.Services.DMS
                 request.PageSize,
                 SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
                 request.SortDirection,
-                request.CategoryID,
-                request.SubCategoryID,
-                request.SubCategoryLevel2ID,
                 request.CompanyID,
                 request.PlantID,
                 request.DepartmentID,
+                request.CategoryID,
+                request.SubCategoryID,
+                request.SubCategoryLevel2ID,
+                request.DocValidUpto,
                 request.DocUploadFrom,
                 request.DocUploadUpto,
-                request.DocValidUpto,
                 request.StatusID,
                 request.UploadByID,
                 UserEmployeeID = _currentUserService.GetEmployeeId()

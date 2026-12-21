@@ -102,7 +102,7 @@ namespace Infrastructure.Services
                 };
 
                 await smtpClient.SendMailAsync(mail);
-                await TryMarkCommunicationLogSentAsync(communicationLogId);
+                //await TryMarkCommunicationLogSentAsync(communicationLogId);
             }
             catch (Exception ex)
             {
@@ -115,7 +115,7 @@ namespace Infrastructure.Services
         {
             var config = await _context.MailConfigurationMasters.AsNoTracking()
                 .Where(x => x.IsActive && !x.IsDeleted &&
-                    (tenantId == 0 ? x.TenantId == null || x.TenantId == 0 : x.TenantId == tenantId))
+                    ((tenantId > 0 && x.TenantId == tenantId && x.Tenant != null) || (x.TenantId == null && x.IsDefault)))
                 .Select(x => new SmtpConfigModel
                 {
                     From = x.FromMailId,

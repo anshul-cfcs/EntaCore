@@ -16,6 +16,7 @@ using Microsoft.SqlServer.Server;
 using System.ComponentModel.Design;
 using System.Data;
 using System.Data.Common;
+using System.Transactions;
 
 namespace Infrastructure.Services
 {
@@ -23,15 +24,17 @@ namespace Infrastructure.Services
     {
 
         private readonly IDapperConnectionFactory _connectionFactory;
+        private readonly ITenantDapperConnectionFactory _tenantConnectionFactory;
         private readonly CoreDbContext _context;
         private readonly ITenantFolderService _TenantFolderService;
         private readonly IFileStorageService _fileStorageService;
         private readonly FileUploadOptions _fileUploadOptions;
         private readonly ILogger<SuperAdminTenantDbService> _logger;
 
-        public SuperAdminTenantDbService(CoreDbContext context, IDapperConnectionFactory connectionFactory, ITenantFolderService TenantFolderService, IFileStorageService fileStorageService, IOptions<FileUploadOptions> fileUploadOptions, ILogger<SuperAdminTenantDbService> logger)
+        public SuperAdminTenantDbService(CoreDbContext context, IDapperConnectionFactory connectionFactory, ITenantFolderService TenantFolderService, IFileStorageService fileStorageService, IOptions<FileUploadOptions> fileUploadOptions, ILogger<SuperAdminTenantDbService> logger, ITenantDapperConnectionFactory tenantConnectionFactory)
         {
             _connectionFactory = connectionFactory;
+            _tenantConnectionFactory = tenantConnectionFactory;
             _context = context;
             _fileStorageService = fileStorageService;
             _TenantFolderService = TenantFolderService;
@@ -316,28 +319,65 @@ namespace Infrastructure.Services
             using var connection = _connectionFactory.CreateConnection();
             return await connection.QuerySingleOrDefaultAsync<AdminDetailDto>(StoredProcudures.SuperAdmin.AdminDetail, new { adminID }, commandType: CommandType.StoredProcedure);
         }
-        public async Task<AdminInsUpdtResultDto> AdminInsUpdtAsync(AdminInsUpdtRequestDto request, long updatedByUserLoginId)
+        public async Task<AdminInsUpdtResultDto> AdminInsUpdtAsync(AdminInsUpdtRequestDto request, long updatedByUserLoginId, Guid updatedByEmployeeId)
         {
             var parameters = new
             {
                 TenantID = request.TenantId,
                 EmailID = request.EmailId,
-                request.UserID,
                 request.UserName,
                 request.FirstName,
                 request.MiddleName,
                 request.LastName,
-                LoginUserID = updatedByUserLoginId
+                LoginEmployeeID = updatedByEmployeeId
             };
-            using var connection = _connectionFactory.CreateConnection();
+            var centralParameters = new DynamicParameters(parameters);
+            centralParameters.Add("UserID", request.UserID, DbType.Int64);
+            centralParameters.Add("LoginUserID", updatedByUserLoginId, DbType.Int64);
+
+            var tenantParameters = new DynamicParameters(parameters);
+
+            await using var tenantConnection = await _tenantConnectionFactory.CreateConnectionForTenantAsync(request.TenantId);
+            await using var connection = (DbConnection)_connectionFactory.CreateConnection();
+
+            tenantConnection.ConnectionString = GetEnlistedConnectionString(tenantConnection.ConnectionString);
+            connection.ConnectionString = GetEnlistedConnectionString(connection.ConnectionString);
+
             try
             {
-                return await connection.QuerySingleOrDefaultAsync<AdminInsUpdtResultDto>(StoredProcudures.SuperAdmin.AdminInsUpdt, parameters, commandType: CommandType.StoredProcedure);
+                using var transaction = new TransactionScope(TransactionScopeOption.RequiresNew, new TransactionOptions
+                {
+                    IsolationLevel = System.Transactions.IsolationLevel.ReadCommitted,
+                    Timeout = TransactionManager.DefaultTimeout
+                }, TransactionScopeAsyncFlowOption.Enabled);
+
+                await connection.OpenAsync();
+                await tenantConnection.OpenAsync();
+
+                var centralResult = await connection.QuerySingleOrDefaultAsync<AdminInsUpdtResultDto>(StoredProcudures.SuperAdmin.AdminInsUpdt, centralParameters, commandType: CommandType.StoredProcedure);
+                if (centralResult is null || centralResult.EmployeeId == Guid.Empty || centralResult.UserLoginId <= 0)
+                    throw new AppException("The central database did not confirm the tenant admin save.", 500);
+                tenantParameters.Add("EmployeeID", centralResult.EmployeeId, DbType.Guid);
+                tenantParameters.RemoveUnused = true;
+
+                var tenantResult = await tenantConnection.QuerySingleOrDefaultAsync<AdminInsUpdtResultDto>(StoredProcudures.SuperAdmin.AdminInsUpdt, tenantParameters, commandType: CommandType.StoredProcedure);
+                if (tenantResult is null || tenantResult.EmployeeId == Guid.Empty )
+                    throw new AppException("The tenant database did not confirm the tenant admin save.", 500);
+
+                transaction.Complete();
+                return centralResult;
             }
             catch (SqlException ex) when (ex.Number == 50000 || ex.State == 10)
             {
                 throw new AppException(ex.Message, statusCode: 401);
             }
+
+            static string GetEnlistedConnectionString(string connectionString) =>
+                new SqlConnectionStringBuilder(connectionString)
+                {
+                    Enlist = true,
+                    TransactionBinding = "Explicit Unbind"
+                }.ConnectionString;
         }
 
 

@@ -218,7 +218,7 @@ namespace Application.DTOs
     //===================================
     public class PlantListRequest : MasterListRequest
     {
-        [Range(1, int.MaxValue)]
+        [Range(0, int.MaxValue)]
         public int? CompanyID { get; set; }
     }
     public class PlantListResult

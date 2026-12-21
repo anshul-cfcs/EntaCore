@@ -17,12 +17,11 @@ namespace Application.DTOs.DMS
         public int CategoryID { get; set; }
         public int SubCategoryID { get; set; }
         public int SubCategoryLevel2ID { get; set; }
-        public int StatusID { get; set; }
+        public int StatusID { get; set; } = 2;
         public DateOnly DocValidUpto { get; set; }
         public DateOnly DocUploadFrom { get; set; }
         public DateOnly DocUploadUpto { get; set; }
         public Guid UploadByID { get; set; }
-        public int Status { get; set; } = 2;
         public string SearchString { get; set; } = "";
         public int PageNo { get; set; } = 1;
         public int PageSize { get; set; } = 10;

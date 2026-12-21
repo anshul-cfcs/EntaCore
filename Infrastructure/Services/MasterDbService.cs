@@ -305,8 +305,7 @@ namespace Infrastructure.Services
         public async Task<int> CompanyInsUpdtAsync(CompanyInsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
+            parameters.Add("LoginEmployeeID", _currentUserService.GetEmployeeId(), DbType.Guid);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -331,8 +330,7 @@ namespace Infrastructure.Services
             var parameters = new
             {
                 CompanyID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -393,7 +391,7 @@ namespace Infrastructure.Services
                 request.SortDirection,
                 request.CompanyID,
                 TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -426,8 +424,7 @@ namespace Infrastructure.Services
         public async Task<int> PlantInsUpdtAsync(PlantInsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
+            parameters.Add("LoginEmployeeID", _currentUserService.GetEmployeeId(), DbType.Guid);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -452,8 +449,7 @@ namespace Infrastructure.Services
             var parameters = new
             {
                 PlantID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -513,7 +509,7 @@ namespace Infrastructure.Services
                 SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
                 request.SortDirection,
                 TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -546,8 +542,7 @@ namespace Infrastructure.Services
         public async Task<int> DepartmentInsUpdtAsync(DepartmentInsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
+            parameters.Add("LoginEmployeeID", _currentUserService.GetEmployeeId(), DbType.Guid);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -572,8 +567,7 @@ namespace Infrastructure.Services
             var parameters = new
             {
                 DepartmentID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -633,7 +627,7 @@ namespace Infrastructure.Services
                 SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
                 request.SortDirection,
                 TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -666,8 +660,7 @@ namespace Infrastructure.Services
         public async Task<int> DesignationInsUpdtAsync(DesignationInsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
+            parameters.Add("LoginEmployeeID", _currentUserService.GetEmployeeId(), DbType.Guid);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -692,8 +685,7 @@ namespace Infrastructure.Services
             var parameters = new
             {
                 DesignationID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -745,21 +737,10 @@ namespace Infrastructure.Services
 
         public async Task<PagedResult<DocumentTypeList>> GetDocumentTypeListAsync(MasterListRequest request)
         {
-            var parameters = new
-            {
-                SearchString = request.SearchString?.Trim() ?? string.Empty,
-                request.PageNo,
-                request.PageSize,
-                SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
-                request.SortDirection,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
-            };
-
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
             {
-                using var results = await connection.QueryMultipleAsync(StoredProcudures.Master.DocumentTypeList, parameters, commandType: CommandType.StoredProcedure);
+                using var results = await connection.QueryMultipleAsync(StoredProcudures.Master.DocumentTypeList, "", commandType: CommandType.StoredProcedure);
                 var totalCount = await results.ReadSingleAsync<int>();
                 var items = await results.ReadAsync<DocumentTypeList>();
 
@@ -786,8 +767,7 @@ namespace Infrastructure.Services
         public async Task<int> DocumentTypeInsUpdtAsync(DocumentTypeInsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
+            parameters.Add("LoginEmployeeID", _currentUserService.GetEmployeeId(), DbType.Guid);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -811,9 +791,7 @@ namespace Infrastructure.Services
         {
             var parameters = new
             {
-                DocTypeID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                DocTypeID
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -867,13 +845,7 @@ namespace Infrastructure.Services
         {
             var parameters = new
             {
-                SearchString = request.SearchString?.Trim() ?? string.Empty,
-                request.PageNo,
-                request.PageSize,
-                SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
-                request.SortDirection,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -906,8 +878,7 @@ namespace Infrastructure.Services
         public async Task<int> DocumentCategoryInsUpdtAsync(DocumentCategoryInsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
+            parameters.Add("LoginEmployeeID", _currentUserService.GetEmployeeId(), DbType.Guid);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -931,9 +902,7 @@ namespace Infrastructure.Services
         {
             var parameters = new
             {
-                CategoryID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                CategoryID
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -993,8 +962,7 @@ namespace Infrastructure.Services
                 SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
                 request.SortDirection,
                 request.CategoryID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -1027,8 +995,7 @@ namespace Infrastructure.Services
         public async Task<int> DocumentSubCategoryInsUpdtAsync(DocumentSubCategoryInsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
+            parameters.Add("LoginEmployeeID", _currentUserService.GetEmployeeId(), DbType.Guid);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -1052,9 +1019,7 @@ namespace Infrastructure.Services
         {
             var parameters = new
             {
-                SubCatID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                SubCatID
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -1114,8 +1079,7 @@ namespace Infrastructure.Services
                 SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
                 request.SortDirection,
                 request.SubCatID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -1148,8 +1112,7 @@ namespace Infrastructure.Services
         public async Task<int> DocumentSubCategoryLevel2InsUpdtAsync(DocumentSubCategoryLevel2InsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
+            parameters.Add("LoginEmployeeID", _currentUserService.GetEmployeeId(), DbType.Guid);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -1174,8 +1137,7 @@ namespace Infrastructure.Services
             var parameters = new
             {
                 SubCatID2,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                LoginEmployeeID = _currentUserService.GetEmployeeId()
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
@@ -1227,21 +1189,10 @@ namespace Infrastructure.Services
 
         public async Task<PagedResult<PriorityList>> GetPriorityListAsync(MasterListRequest request)
         {
-            var parameters = new
-            {
-                SearchString = request.SearchString?.Trim() ?? string.Empty,
-                request.PageNo,
-                request.PageSize,
-                SortColumn = request.SortColumnName?.Trim() ?? string.Empty,
-                request.SortDirection,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
-            };
-
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
             {
-                using var results = await connection.QueryMultipleAsync(StoredProcudures.Master.PriorityList, parameters, commandType: CommandType.StoredProcedure);
+                using var results = await connection.QueryMultipleAsync(StoredProcudures.Master.PriorityList, commandType: CommandType.StoredProcedure);
                 var totalCount = await results.ReadSingleAsync<int>();
                 var items = await results.ReadAsync<PriorityList>();
 
@@ -1268,8 +1219,6 @@ namespace Infrastructure.Services
         public async Task<int> PriorityInsUpdtAsync(PriorityInsUpdt request)
         {
             var parameters = new DynamicParameters(request);
-            parameters.Add("TenantID", _currentUserService.GetTenantId(), DbType.Int32);
-            parameters.Add("UserLoginID", _currentUserService.GetUserLoginId(), DbType.Int64);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             try
@@ -1293,9 +1242,7 @@ namespace Infrastructure.Services
         {
             var parameters = new
             {
-                PriorityID,
-                TenantID = _currentUserService.GetTenantId(),
-                UserLoginID = _currentUserService.GetUserLoginId()
+                PriorityID
             };
 
             using var connection = await _connectionFactory.CreateConnectionAsync();

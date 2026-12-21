@@ -39,14 +39,17 @@ namespace Infrastructure.Services
 
             return sbFooter.ToString();
         }
-        private async Task<MailFooterInfo> GetMailFooterInfoAsync(int TenantId)
+        private async Task<MailFooterInfo> GetMailFooterInfoAsync(int tenantId)
         {
-            var data = await _context.MailConfigurationMasters.AsNoTracking().Where(x => x.TenantId == TenantId && x.IsActive && !x.IsDeleted)
+            var data = await _context.MailConfigurationMasters.AsNoTracking()
+                .Where(x => x.IsActive && !x.IsDeleted &&
+                    ((tenantId > 0 && x.TenantId == tenantId && x.Tenant != null) || (x.TenantId == null && x.IsDefault)))
+                .OrderByDescending(x => x.TenantId.HasValue)
                 .Select(x => new MailFooterInfo
                 {
-                    TenantName = x.Tenant.TenantName ?? string.Empty,
-                    TenantAddress = x.Tenant.AddressLine1 ?? string.Empty, // I have to solve the following thing
-                    ContactNo = (!string.IsNullOrEmpty(x.Tenant.Mobile) ? x.Tenant.Mobile : x.Tenant.Phone) ?? string.Empty,
+                    TenantName = (x.Tenant == null ? x.DisplayTenantName : x.Tenant.TenantName) ?? string.Empty,
+                    TenantAddress = (x.Tenant == null ? x.DisplayTenantAddress : x.Tenant.AddressLine1) ?? string.Empty,
+                    ContactNo = (x.Tenant == null ? x.ContactNo : (!string.IsNullOrEmpty(x.Tenant.Mobile) ? x.Tenant.Mobile : x.Tenant.Phone)) ?? string.Empty,
                     ContactEmail = x.ContactEmail ?? string.Empty,
                     SiteUrl = x.SiteUrl ?? string.Empty
                 }).FirstOrDefaultAsync();
