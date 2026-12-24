@@ -21,8 +21,6 @@ public partial class EmployeeMaster
 
     public int? DesignationId { get; set; }
 
-    public int? EmploymentTypeId { get; set; }
-
     public string? CareOfTypeText { get; set; }
 
     public string? CareOfPersonName { get; set; }
@@ -74,6 +72,10 @@ public partial class EmployeeMaster
     public Guid? CreatedBy { get; set; }
 
     public Guid? UpdatedBy { get; set; }
+
+    public string? Mobile { get; set; }
+
+    public int? EmpTypeId { get; set; }
 
     public virtual ICollection<EmployeeMaster> InverseManager { get; set; } = new List<EmployeeMaster>();
 

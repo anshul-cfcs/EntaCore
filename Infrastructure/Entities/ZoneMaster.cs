@@ -26,8 +26,4 @@ public partial class ZoneMaster
     public bool IsActive { get; set; }
 
     public bool IsDeleted { get; set; }
-
-    public virtual ICollection<EmployeeMasterTenant> EmployeeMasterTenants { get; set; } = new List<EmployeeMasterTenant>();
-
-    public virtual ICollection<PlantMaster> PlantMasters { get; set; } = new List<PlantMaster>();
 }

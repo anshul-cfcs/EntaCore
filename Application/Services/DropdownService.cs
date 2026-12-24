@@ -18,6 +18,12 @@ namespace Application.Services
             return new ResponseJson(new Meta(1, "Success"), result);
         }
 
+        public async Task<ResponseJson> GetEmployeeTypeDDLAsync(CancellationToken cancellationToken)
+        {
+            var result = await _dbService.GetEmployeeTypeDDLAsync(cancellationToken);
+            return new ResponseJson(new Meta(1, "Success"), result);
+        }
+
         public async Task<ResponseJson> GetPlantDDLAsync(int CompanyID, CancellationToken cancellationToken)
         {
             var result = await _dbService.GetPlantDDLAsync(CompanyID, cancellationToken);

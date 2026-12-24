@@ -46,6 +46,7 @@ namespace Application.DTOs
         public string FullName { get; set; } = string.Empty;
         public string EmailID { get; set; } = string.Empty;
         public int TenantID { get; set; }
+        public string? TenantCode { get; set; }
         public string RoleCode { get; set; } = string.Empty;
         public int RoleID { get; set; }
         public string AuthCode { get; set; } = string.Empty;
@@ -61,6 +62,7 @@ namespace Application.DTOs
         public long UserLoginID { get; set; }
         public Guid EmployeeID { get; set; }
         public int TenantID { get; set; }
+        public string? TenantCode { get; set; }
         public int? BranchID { get; set; }
         public int? ZoneID { get; set; }
         public int RoleID { get; set; }
@@ -83,6 +85,7 @@ namespace Application.DTOs
         public string UserName { get; set; } = string.Empty;
         public string LoginName { get; set; } = string.Empty;
         public int TenantID { get; set; }
+        public string? TenantCode { get; set; }
         public int RoleID { get; set; }
         public int? BranchID { get; set; }
         public int? ZoneID { get; set; }

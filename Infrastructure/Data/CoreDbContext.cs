@@ -177,6 +177,7 @@ public partial class CoreDbContext : DbContext
                 .HasMaxLength(200)
                 .IsUnicode(false)
                 .HasColumnName("EmailID");
+            entity.Property(e => e.EmpTypeId).HasColumnName("EmpTypeID");
             entity.Property(e => e.FirstName)
                 .HasMaxLength(100)
                 .IsUnicode(false);
@@ -192,6 +193,9 @@ public partial class CoreDbContext : DbContext
             entity.Property(e => e.ManagerId).HasColumnName("ManagerID");
             entity.Property(e => e.MiddleName)
                 .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Mobile)
+                .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.PanNo)
                 .HasMaxLength(50)

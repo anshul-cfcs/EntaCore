@@ -40,6 +40,8 @@ public partial class TenantDbContext : DbContext
 
     public virtual DbSet<EmployeeMasterTenant> EmployeeMasterTenants { get; set; }
 
+    public virtual DbSet<EmployeeTypeMaster> EmployeeTypeMasters { get; set; }
+
     public virtual DbSet<ImprovementFileDetail> ImprovementFileDetails { get; set; }
 
     public virtual DbSet<ImprovementMaster> ImprovementMasters { get; set; }
@@ -73,8 +75,6 @@ public partial class TenantDbContext : DbContext
             entity.HasKey(e => e.CompanyId).HasName("PK__CompanyM__2D971C4C5E99A980");
 
             entity.ToTable("CompanyMaster");
-
-            entity.HasIndex(e => e.TenantId, "UQ__CompanyM__11A0134B8EA740D8").IsUnique();
 
             entity.Property(e => e.CompanyId).HasColumnName("CompanyID");
             entity.Property(e => e.AddressLine1)
@@ -117,7 +117,6 @@ public partial class TenantDbContext : DbContext
             entity.Property(e => e.SubTitle)
                 .HasMaxLength(150)
                 .IsUnicode(false);
-            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
         });
 
@@ -341,6 +340,7 @@ public partial class TenantDbContext : DbContext
                 .HasMaxLength(200)
                 .IsUnicode(false)
                 .HasColumnName("EmailID");
+            entity.Property(e => e.EmpTypeId).HasColumnName("EmpTypeID");
             entity.Property(e => e.EmployeeCode)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -358,6 +358,9 @@ public partial class TenantDbContext : DbContext
             entity.Property(e => e.ManagerId).HasColumnName("ManagerID");
             entity.Property(e => e.MiddleName)
                 .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Mobile)
+                .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.PanNo)
                 .HasMaxLength(50)
@@ -377,7 +380,6 @@ public partial class TenantDbContext : DbContext
             entity.Property(e => e.SubManagerId).HasColumnName("SubManagerID");
             entity.Property(e => e.SuperManagerId).HasColumnName("SuperManagerID");
             entity.Property(e => e.TeamId).HasColumnName("TeamID");
-            entity.Property(e => e.TenantId).HasColumnName("TenantID");
             entity.Property(e => e.TitleName)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -391,10 +393,18 @@ public partial class TenantDbContext : DbContext
             entity.HasOne(d => d.SuperManager).WithMany(p => p.InverseSuperManager)
                 .HasForeignKey(d => d.SuperManagerId)
                 .HasConstraintName("FK_EmployeeMaster_SuperManager");
+        });
 
-            entity.HasOne(d => d.Zone).WithMany(p => p.EmployeeMasterTenants)
-                .HasForeignKey(d => d.ZoneId)
-                .HasConstraintName("fk_EmployeeMaster_ZoneMaster");
+        modelBuilder.Entity<EmployeeTypeMaster>(entity =>
+        {
+            entity.HasKey(e => e.TypeId).HasName("PK__Employee__516F03959BFDBD25");
+
+            entity.ToTable("EmployeeTypeMaster");
+
+            entity.Property(e => e.TypeId).HasColumnName("TypeID");
+            entity.Property(e => e.TypeName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<ImprovementFileDetail>(entity =>
@@ -517,10 +527,6 @@ public partial class TenantDbContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
             entity.Property(e => e.ZoneId).HasColumnName("ZoneID");
-
-            entity.HasOne(d => d.Zone).WithMany(p => p.PlantMasters)
-                .HasForeignKey(d => d.ZoneId)
-                .HasConstraintName("fk_PlantMaster_ZoneMaster");
         });
 
         modelBuilder.Entity<PriorityMaster>(entity =>

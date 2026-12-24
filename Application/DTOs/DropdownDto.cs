@@ -27,6 +27,12 @@ namespace Application.DTOs
         public string CompanyName { get; set; } = string.Empty;
     }
 
+    public class EmployeeTypeDropdownItem
+    {
+        public int TypeID { get; set; }
+        public string TypeName { get; set; } = string.Empty;
+    }
+
     public class PlantDropdownItem
     {
         public int PlantID { get; set; }

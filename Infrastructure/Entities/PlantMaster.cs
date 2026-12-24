@@ -30,6 +30,4 @@ public partial class PlantMaster
     public Guid? CreatedBy { get; set; }
 
     public Guid? UpdatedBy { get; set; }
-
-    public virtual ZoneMaster? Zone { get; set; }
 }

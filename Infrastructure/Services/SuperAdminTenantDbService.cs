@@ -134,10 +134,7 @@ namespace Infrastructure.Services
                 var tenantLogo = request.Tenant.TenantLogo;
                 if (tenantLogo is null && request.TenantID > 0)
                 {
-                    var existingLogo = await _context.TenantMasters.AsNoTracking()
-                        .Where(x => x.TenantId == request.TenantID)
-                        .Select(x => x.TenantLogo)
-                        .SingleOrDefaultAsync();
+                    var existingLogo = await _context.TenantMasters.AsNoTracking().Where(x => x.TenantId == request.TenantID).Select(x => x.TenantLogo).SingleOrDefaultAsync();
                     tenantLogo = Path.GetFileName(existingLogo);
                 }
                 else if (!string.IsNullOrWhiteSpace(tenantLogo))

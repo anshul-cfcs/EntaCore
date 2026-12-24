@@ -7,8 +7,6 @@ public partial class CompanyMaster
 {
     public int CompanyId { get; set; }
 
-    public int TenantId { get; set; }
-
     public string CompanyName { get; set; } = null!;
 
     public string? CompanyLogo { get; set; }

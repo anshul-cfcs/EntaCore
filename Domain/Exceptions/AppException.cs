@@ -8,7 +8,8 @@ namespace Domain.Exceptions
     {
         public int StatusCode { get; }
 
-        public AppException(string message, int statusCode = 400) : base(message)
+        public AppException(string message, int statusCode = 400, Exception? innerException = null)
+            : base(message, innerException)
         {
             StatusCode = statusCode;
         }

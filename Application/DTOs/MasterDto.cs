@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Application.DTOs
 {
@@ -28,30 +29,34 @@ namespace Application.DTOs
     public class UserList
     {
         public Guid EmployeeID { get; set; }
+        public string? EmployeeCode { get; set; }
+        public string? EmailID { get; set; }
+        public string? Mobile { get; set; }
         public int? RoleID { get; set; }
         public string? RoleName { get; set; }
         public string? FullName { get; set; }
-        public int? TenantID { get; set; }
         public string? ProfilePhoto { get; set; }
-        public string? SignatureImage { get; set; }
+        public string? ProfilePhotoPath { get; set; }
         public string? ManagerName { get; set; }
-        public string? SuperManagerName { get; set; }
         public string? GenderName { get; set; }
-        public bool IsActive { get; set; }
+        public bool? IsActive { get; set; }
         public string? StatusName { get; set; }
-        public Guid? CreatedBy { get; set; }
         public string? CreatedByName { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public Guid? UpdatedBy { get; set; }
+        public DateTime CreatedAtText { get; set; }
         public string? UpdatedByName { get; set; }
-        public DateTime? UpdatedAt { get; set; }
+        public DateTime? UpdatedAtText { get; set; }
     }
-    public class UserInsUpdt
+    public class UserInsUpdt : IValidatableObject
     {
         public Guid EmployeeID { get; set; }
 
         [Range(0, long.MaxValue)]
         public long UserLoginID { get; set; }
+        [StringLength(50)]
+        public string? EmployeeCode { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int RoleID { get; set; }
 
         [Required, StringLength(200)]
         public string UserName { get; set; } = string.Empty;
@@ -66,17 +71,7 @@ namespace Application.DTOs
         public bool IsAllowEmail { get; set; }
         public bool LoginActive { get; set; } = true;
 
-        [StringLength(50)]
-        public string? EmployeeCode { get; set; }
-
-        [Range(1, int.MaxValue)]
-        public int CompanyID { get; set; }
-
-        public int ZoneID { get; set; }
-
-        [Range(1, int.MaxValue)]
-        public int RoleID { get; set; }
-
+        
         [StringLength(50)]
         public string? TitleName { get; set; }
 
@@ -89,10 +84,13 @@ namespace Application.DTOs
         [StringLength(100)]
         public string? LastName { get; set; }
 
+        [Range(0, int.MaxValue)]
+        public int CompanyID { get; set; }
+        public int? ZoneID { get; set; }
         public int? PlantID { get; set; }
         public int? DepartmentID { get; set; }
         public int? DesignationID { get; set; }
-        public int? EmploymentTypeId { get; set; }
+        public int? EmpTypeId { get; set; }
 
         [StringLength(50)]
         public string? CareOfTypeText { get; set; }
@@ -109,18 +107,16 @@ namespace Application.DTOs
         [StringLength(200)]
         public string? EmailID { get; set; }
 
+        [StringLength(50)]
+        public string? Mobile { get; set; }
         public DateOnly? JoiningDate { get; set; }
-
-        [StringLength(500)]
         public string? ProfilePhoto { get; set; }
-
-        [StringLength(500)]
         public string? SignatureImage { get; set; }
 
         [StringLength(200)]
         public string? PFNO { get; set; }
 
-        public DateTime? Dob { get; set; }
+        public DateOnly? Dob { get; set; }
 
         [StringLength(50)]
         public string? PanNo { get; set; }
@@ -131,10 +127,90 @@ namespace Application.DTOs
         [StringLength(50)]
         public string? Comments { get; set; }
 
-        public bool IsActive { get; set; } = true;
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (RoleID < 2) yield break;
+
+            if (string.IsNullOrWhiteSpace(EmailID))
+                yield return new ValidationResult("Email is required.", [nameof(EmailID)]);
+            if (string.IsNullOrWhiteSpace(Mobile))
+                yield return new ValidationResult("Mobile is required.", [nameof(Mobile)]);
+
+            if (RoleID == 2) yield break;
+
+            if (JoiningDate is null || JoiningDate == DateOnly.MinValue)
+                yield return new ValidationResult("Joining date is required.", [nameof(JoiningDate)]);
+            if (string.IsNullOrWhiteSpace(TitleName))
+                yield return new ValidationResult("Title is required.", [nameof(TitleName)]);
+            if (GenderId is not > 0)
+                yield return new ValidationResult("Gender is required.", [nameof(GenderId)]);
+            if (CompanyID <= 0)
+                yield return new ValidationResult("Company is required.", [nameof(CompanyID)]);
+            if (PlantID is not > 0)
+                yield return new ValidationResult("Plant is required.", [nameof(PlantID)]);
+            if (DepartmentID is not > 0)
+                yield return new ValidationResult("Department is required.", [nameof(DepartmentID)]);
+            if (EmpTypeId is not > 0)
+                yield return new ValidationResult("Employee type is required.", [nameof(EmpTypeId)]);
+            if (ManagerID is null || ManagerID == Guid.Empty)
+                yield return new ValidationResult("Manager is required.", [nameof(ManagerID)]);
+        }
     }
     public class UserDetail : UserList
     {
+        public long  UserLoginID { get; set; }
+        public string? UserName { get; set; }
+        public bool? IsTwoFactorAuth { get; set; }
+        public bool? IsDMS { get; set; }
+        public bool? IsCase { get; set; }
+        public bool? IsCompliance { get; set; }
+        public bool? IsTrading { get; set; }
+        public bool? IsBulkMail { get; set; }
+        public bool? IsAllowEmail { get; set; }
+        public bool? IsAllowSMS { get; set; }
+        public bool? LoginActive { get; set; }
+
+        
+        public string? TitleName { get; set; }
+        public string? FirstName { get; set; }
+        public string? MiddleName { get; set; }
+        public string? LastName { get; set; }
+        public int? CompanyID { get; set; }
+        public string? CompanyName { get; set; }
+        public int? PlantID { get; set; }
+        public string? PlantName { get; set; }
+        public int? ZoneID { get; set; }
+        public string? ZoneName { get; set; }
+        public int? DepartmentID { get; set; }
+        public string? DepartmentName { get; set; }
+        public int? DesignationID { get; set; }
+        public string? DesignationName { get; set; }
+        public string? CareOfTypeText { get; set; }
+        public string? CareOfPersonName { get; set; }
+        public int? TeamID { get; set; }
+        public int? EmpTypeID { get; set; }
+        public string? EmpTypeName { get; set; }
+        public Guid? ManagerID { get; set; }
+        public Guid? SuperManagerID { get; set; }
+        public string? SuperManagerName { get; set; }
+        public Guid? SubManagerID { get; set; }
+        public string? SubManagerName { get; set; }
+        public int? GenderID { get; set; }
+        public DateOnly? JoiningDate { get; set; }
+        public string? SignatureImage { get; set; }
+        public string? SignatureImagePath { get; set; }
+        public string? PFNO { get; set; }
+        public DateOnly? Dob { get; set; }
+        public string? PanNo { get; set; }
+        public string? AadharNo { get; set; }
+        public bool? IsExited { get; set; }
+        public string? ExitedText { get; set; }
+        public DateOnly? ExitDate { get; set; }
+        public string? Comments { get; set; }
+        public Guid? CreatedBy { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public Guid? UpdatedBy { get; set; }
+        public DateTime? UpdatedAt { get; set; }
     }
     public class UserInsUpdtResult
     {
@@ -148,6 +224,20 @@ namespace Application.DTOs
     {
         public int CompanyID { get; set; }
         public string CompanyName { get; set; } = string.Empty;
+        public string CompanyLogo { get; set; } = string.Empty;
+        public string CompanyLogoPath { get; set; } = string.Empty;
+        public string AddressLine1 { get; set; } = string.Empty;
+        public string AddressLine2 { get; set; } = string.Empty;
+        public string CityName { get; set; } = string.Empty;
+        public string StateName { get; set; } = string.Empty;
+        public string CountryName { get; set; } = string.Empty;
+        public string Mobile { get; set; } = string.Empty;
+        public string MailID { get; set; } = string.Empty;
+        public string ActiveText { get; set; } = string.Empty;
+        public string CreatedAtText { get; set; } = string.Empty;
+        public string CreatedByName { get; set; } = string.Empty;
+        public string UpdatedAtText { get; set; } = string.Empty;
+        public string UpdatedByName { get; set; } = string.Empty;
         public bool IsActive { get; set; }
     }
     public class CompanyInsUpdt
@@ -158,7 +248,7 @@ namespace Application.DTOs
         [Required, StringLength(150)]
         public string CompanyName { get; set; } = string.Empty;
 
-        [StringLength(500)]
+        [StringLength(2_796_204)]
         public string? CompanyLogo { get; set; }
 
         [StringLength(150)]
@@ -197,22 +287,14 @@ namespace Application.DTOs
     }
     public class CompanyDetail : CompanyList
     {
-        public string? CompanyLogo { get; set; }
         public string? SubTitle { get; set; }
         public string? GSTNo { get; set; }
-        public string? AddressLine1 { get; set; }
-        public string? AddressLine2 { get; set; }
-        public string? CityName { get; set; }
         public string? PIN { get; set; }
         public int? StateID { get; set; }
         public int? CountryID { get; set; }
-        public string? Mobile { get; set; }
-        public string? MailID { get; set; }
         public byte FinancialYearStartMonth { get; set; }
         public DateTime CreatedAt { get; set; }
-        public long? CreatedBy { get; set; }
         public DateTime? UpdatedAt { get; set; }
-        public long? UpdatedBy { get; set; }
     }
 
     //===================================
@@ -226,7 +308,18 @@ namespace Application.DTOs
         public int PlantID { get; set; }
         public string PlantName { get; set; } = string.Empty;
         public int CompanyID { get; set; }
+        public string CompanyName { get; set; } = string.Empty;
+        public Guid PlantManagerID { get; set; }
+        public string PlantManagerName { get; set; } = string.Empty;
+        public string PlantAddress { get; set; } = string.Empty;
+        public string ZoneName { get; set; } = string.Empty;
         public bool IsActive { get; set; }
+        public string ActiveText { get; set; } = string.Empty;
+        public string CreatedAtText { get; set; } = string.Empty;
+        public string CreatedByName { get; set; } = string.Empty;
+        public string UpdatedAtText { get; set; } = string.Empty;
+        public string UpdatedByName { get; set; } = string.Empty;
+        
     }
     public class PlantInsUpdt
     {
@@ -248,18 +341,6 @@ namespace Application.DTOs
 
         [StringLength(200)]
         public string? PlantManagerName { get; set; }
-        public bool IsActive { get; set; } = true;
-    }
-    public class PlantDetail : PlantListResult
-    {
-        public int? ZoneID { get; set; }
-        public string? PlantAddress { get; set; }
-        public Guid? PlantManagerID { get; set; }
-        public string? PlantManagerName { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public long? CreatedBy { get; set; }
-        public DateTime? UpdatedAt { get; set; }
-        public long? UpdatedBy { get; set; }
     }
 
     //===================================
@@ -267,7 +348,9 @@ namespace Application.DTOs
     {
         public int DepartmentID { get; set; }
         public string? DepartmentName { get; set; }
-        public bool? Active { get; set; }
+        public string? ActiveText { get; set; }
+        public string? LockStatus { get; set; }
+        public bool? LockedDoc { get; set; }
     }
     public class DepartmentInsUpdt
     {
@@ -276,11 +359,6 @@ namespace Application.DTOs
 
         [Required, StringLength(100)]
         public string DepartmentName { get; set; } = string.Empty;
-        public bool? LockedDoc { get; set; }
-        public bool? Active { get; set; } = true;
-    }
-    public class DepartmentDetail : DepartmentList
-    {
         public bool? LockedDoc { get; set; }
     }
 
@@ -298,10 +376,6 @@ namespace Application.DTOs
 
         [Required, StringLength(50)]
         public string DesignationName { get; set; } = string.Empty;
-        public bool Active { get; set; } = true;
-    }
-    public class DesignationDetail : DesignationList
-    {
     }
 
     //===================================
@@ -309,7 +383,8 @@ namespace Application.DTOs
     {
         public int DocTypeID { get; set; }
         public string DocTypeName { get; set; } = string.Empty;
-        public bool IsActive { get; set; }
+        public string IsDefaultText { get; set; } = string.Empty;
+        public bool IsDefault { get; set; }
     }
     public class DocumentTypeInsUpdt
     {
@@ -318,12 +393,7 @@ namespace Application.DTOs
 
         [Required, StringLength(100)]
         public string DocTypeName { get; set; } = string.Empty;
-        public bool IsDefault { get; set; }
-        public bool IsActive { get; set; } = true;
-    }
-    public class DocumentTypeDetail : DocumentTypeList
-    {
-        public bool IsDefault { get; set; }
+        public bool? IsDefault { get; set; }
     }
 
     //===================================
@@ -331,8 +401,10 @@ namespace Application.DTOs
     {
         public int CategoryID { get; set; }
         public string CategoryName { get; set; } = string.Empty;
+        public string ActiveText { get; set; } = string.Empty;
         public bool Active { get; set; }
         public int OrderNo { get; set; }
+        public string? Remark { get; set; }
     }
     public class DocumentCategoryInsUpdt
     {
@@ -345,19 +417,12 @@ namespace Application.DTOs
         [StringLength(6000)]
         public string? Remark { get; set; }
         public int OrderNo { get; set; }
-        public bool Active { get; set; } = true;
-    }
-    public class DocumentCategoryDetail : DocumentCategoryList
-    {
-        public string? Remark { get; set; }
-        public int? AddBy { get; set; }
-        public DateTime? AddDate { get; set; }
     }
 
     //===================================
     public class DocumentSubCategoryListRequest : MasterListRequest
     {
-        [Range(1, int.MaxValue)]
+        [Range(0, int.MaxValue)]
         public int? CategoryID { get; set; }
     }
     public class DocumentSubCategoryListResult
@@ -365,8 +430,11 @@ namespace Application.DTOs
         public int SubCatID { get; set; }
         public string SubCatName { get; set; } = string.Empty;
         public int CategoryID { get; set; }
+        public string CategoryName { get; set; }
         public bool Active { get; set; }
+        public string ActiveText { get; set; } = string.Empty;
         public int? OrderNo { get; set; }
+        public string? Remark { get; set; }
     }
     public class DocumentSubCategoryInsUpdt
     {
@@ -382,28 +450,29 @@ namespace Application.DTOs
         [StringLength(6000)]
         public string? Remark { get; set; }
         public int? OrderNo { get; set; }
-        public bool Active { get; set; } = true;
-    }
-    public class DocumentSubCategoryDetail : DocumentSubCategoryListResult
-    {
-        public string? Remark { get; set; }
-        public long? AddBy { get; set; }
-        public DateTime? AddDate { get; set; }
     }
 
     //===================================
     public class DocumentSubCategoryLevel2ListRequest : MasterListRequest
     {
-        [Range(1, int.MaxValue)]
+        [Range(0, int.MaxValue)]
         public int? SubCatID { get; set; }
+
+        [Range(0, int.MaxValue)]
+        public int? CategoryID { get; set; }
     }
     public class DocumentSubCategoryLevel2ListResult
     {
         public int SubCatID2 { get; set; }
         public string SubCatName2 { get; set; } = string.Empty;
         public int SubCatID { get; set; }
+        public string SubCatName { get; set; } = string.Empty;
+        public int CategoryID { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
+        public string ActiveText { get; set; } = string.Empty;
         public bool Active { get; set; }
         public int? OrderNo { get; set; }
+        public string? Remark { get; set; }
     }
     public class DocumentSubCategoryLevel2InsUpdt
     {
@@ -419,13 +488,6 @@ namespace Application.DTOs
         [StringLength(6000)]
         public string? Remark { get; set; }
         public int? OrderNo { get; set; }
-        public bool Active { get; set; } = true;
-    }
-    public class DocumentSubCategoryLevel2Detail : DocumentSubCategoryLevel2ListResult
-    {
-        public string? Remark { get; set; }
-        public long? AddBy { get; set; }
-        public DateTime? AddDate { get; set; }
     }
 
     //===================================
@@ -434,6 +496,7 @@ namespace Application.DTOs
         public int PriorityID { get; set; }
         public string PriorityName { get; set; } = string.Empty;
         public int? OrderNo { get; set; }
+        public string? PriorityHTML { get; set; }
     }
     public class PriorityInsUpdt
     {
@@ -446,9 +509,5 @@ namespace Application.DTOs
         [StringLength(200)]
         public string? PriorityHTML { get; set; }
         public int? OrderNo { get; set; }
-    }
-    public class PriorityDetail : PriorityList
-    {
-        public string? PriorityHTML { get; set; }
     }
 }

@@ -28,6 +28,10 @@ namespace EntaCoreAPI.Controllers
         public Task<ResponseJson> ddlInitial(CancellationToken cancellationToken)
             => _service.GetInitialDropdownAsync(cancellationToken);
 
+        [HttpGet("EmployeeTypeDDL")]
+        public Task<ResponseJson> ddlEmployeeType(CancellationToken cancellationToken)
+            => _service.GetEmployeeTypeDDLAsync(cancellationToken);
+
         [HttpGet("PlantDDL/{CompanyID:int}")]
         public Task<ResponseJson> ddlPlant([Range(1, int.MaxValue)] int CompanyID, CancellationToken cancellationToken)
             => _service.GetPlantDDLAsync(CompanyID, cancellationToken);

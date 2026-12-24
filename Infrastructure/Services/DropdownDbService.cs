@@ -48,6 +48,15 @@ namespace Infrastructure.Services
             };
         }
 
+        public async Task<IReadOnlyList<EmployeeTypeDropdownItem>> GetEmployeeTypeDDLAsync(CancellationToken cancellationToken)
+        {
+            await using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
+            const string sql = "SELECT TypeID, TypeName FROM dbo.EmployeeTypeMaster ORDER BY TypeName, TypeID;";
+            var command = new CommandDefinition(sql, cancellationToken: cancellationToken);
+            var items = await connection.QueryAsync<EmployeeTypeDropdownItem>(command);
+            return items.AsList();
+        }
+
         public async Task<IReadOnlyList<PlantDropdownItem>> GetPlantDDLAsync(int CompanyID, CancellationToken cancellationToken)
         {
             await using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);

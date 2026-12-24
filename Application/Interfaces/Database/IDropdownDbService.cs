@@ -5,6 +5,7 @@ namespace Application.Interfaces.Database
     public interface IDropdownDbService
     {
         Task<InitialDropdownResult> GetInitialDropdownAsync(CancellationToken cancellationToken);
+        Task<IReadOnlyList<EmployeeTypeDropdownItem>> GetEmployeeTypeDDLAsync(CancellationToken cancellationToken);
         Task<IReadOnlyList<PlantDropdownItem>> GetPlantDDLAsync(int CompanyID, CancellationToken cancellationToken);
         Task<IReadOnlyList<SubCatDropdownItem>> GetDocumentSubCategoryDDLAsync(int CategoryID, CancellationToken cancellationToken);
         Task<IReadOnlyList<SubCat2DropdownItem>> GetDocumentSubCategoryLevel2DDLAsync(int SubCatID, CancellationToken cancellationToken);

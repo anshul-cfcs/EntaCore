@@ -226,21 +226,6 @@ namespace Application.Services
             var message = id == 0 ? "added" : "updated";
             return new ResponseJson(new Meta(1, $"Plant {message} successfully"), new { PlantID = savedId });
         }
-        public async Task<ResponseJson> GetPlantDetailAsync(int PlantID)
-        {
-            if (_currentUserService.GetUserLoginId() <= 0)
-                throw new AppException("Invalid login user.", 401);
-
-            if (_currentUserService.GetTenantId() <= 0)
-                throw new AppException("Tenant access is required.", 403);
-
-            if (PlantID <= 0)
-                throw new AppException("Plant ID must be positive.");
-
-            var result = await _dbService.GetPlantDetailAsync(PlantID)
-                ?? throw new AppException("Plant not found.", 404);
-            return new ResponseJson(new Meta(1, "Success"), result);
-        }
         public async Task<ResponseJson> DeletePlantAsync(int PlantID)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
@@ -306,21 +291,6 @@ namespace Application.Services
             var message = id == 0 ? "added" : "updated";
             return new ResponseJson(new Meta(1, $"Department {message} successfully"), new { DepartmentID = savedId });
         }
-        public async Task<ResponseJson> GetDepartmentDetailAsync(int DepartmentID)
-        {
-            if (_currentUserService.GetUserLoginId() <= 0)
-                throw new AppException("Invalid login user.", 401);
-
-            if (_currentUserService.GetTenantId() <= 0)
-                throw new AppException("Tenant access is required.", 403);
-
-            if (DepartmentID <= 0)
-                throw new AppException("Department ID must be positive.");
-
-            var result = await _dbService.GetDepartmentDetailAsync(DepartmentID)
-                ?? throw new AppException("Department not found.", 404);
-            return new ResponseJson(new Meta(1, "Success"), result);
-        }
         public async Task<ResponseJson> DeleteDepartmentAsync(int DepartmentID)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
@@ -343,7 +313,7 @@ namespace Application.Services
         }
 
 
-        public async Task<PagingMeta> GetDesignationListAsync(MasterListRequest request)
+        public async Task<ResponseJson> GetDesignationListAsync(MasterListRequest request)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
                 throw new AppException("Invalid login user.", 401);
@@ -353,10 +323,8 @@ namespace Application.Services
 
             (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDesignationListAsync(request);
-
-            return new PagingMeta(
-                new Meta(1, result.Items.Count > 0 ? "Success" : "Data Not Found"),
-                new data(request.PageNo, result.TotalCount, result.NextPageAvailable, result.Items));
+            
+            return new ResponseJson(new Meta(1, "Success"), result);
         }
         public async Task<ResponseJson> DesignationInsUpdtAsync(DesignationInsUpdt request)
         {
@@ -386,21 +354,6 @@ namespace Application.Services
             var message = id == 0 ? "added" : "updated";
             return new ResponseJson(new Meta(1, $"Designation {message} successfully"), new { DesignationID = savedId });
         }
-        public async Task<ResponseJson> GetDesignationDetailAsync(int DesignationID)
-        {
-            if (_currentUserService.GetUserLoginId() <= 0)
-                throw new AppException("Invalid login user.", 401);
-
-            if (_currentUserService.GetTenantId() <= 0)
-                throw new AppException("Tenant access is required.", 403);
-
-            if (DesignationID <= 0)
-                throw new AppException("Designation ID must be positive.");
-
-            var result = await _dbService.GetDesignationDetailAsync(DesignationID)
-                ?? throw new AppException("Designation not found.", 404);
-            return new ResponseJson(new Meta(1, "Success"), result);
-        }
         public async Task<ResponseJson> DeleteDesignationAsync(int DesignationID)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
@@ -423,7 +376,7 @@ namespace Application.Services
         }
 
 
-        public async Task<PagingMeta> GetDocumentTypeListAsync(MasterListRequest request)
+        public async Task<ResponseJson> GetDocumentTypeListAsync(MasterListRequest request)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
                 throw new AppException("Invalid login user.", 401);
@@ -434,9 +387,7 @@ namespace Application.Services
             (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDocumentTypeListAsync(request);
 
-            return new PagingMeta(
-                new Meta(1, result.Items.Count > 0 ? "Success" : "Data Not Found"),
-                new data(request.PageNo, result.TotalCount, result.NextPageAvailable, result.Items));
+            return new ResponseJson(new Meta(1, "Success"), result);
         }
         public async Task<ResponseJson> DocumentTypeInsUpdtAsync(DocumentTypeInsUpdt request)
         {
@@ -466,21 +417,6 @@ namespace Application.Services
             var message = id == 0 ? "added" : "updated";
             return new ResponseJson(new Meta(1, $"Document type {message} successfully"), new { DocTypeID = savedId });
         }
-        public async Task<ResponseJson> GetDocumentTypeDetailAsync(int DocTypeID)
-        {
-            if (_currentUserService.GetUserLoginId() <= 0)
-                throw new AppException("Invalid login user.", 401);
-
-            if (_currentUserService.GetTenantId() <= 0)
-                throw new AppException("Tenant access is required.", 403);
-
-            if (DocTypeID <= 0)
-                throw new AppException("Document type ID must be positive.");
-
-            var result = await _dbService.GetDocumentTypeDetailAsync(DocTypeID)
-                ?? throw new AppException("Document type not found.", 404);
-            return new ResponseJson(new Meta(1, "Success"), result);
-        }
         public async Task<ResponseJson> DeleteDocumentTypeAsync(int DocTypeID)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
@@ -503,7 +439,7 @@ namespace Application.Services
         }
 
 
-        public async Task<PagingMeta> GetDocumentCategoryListAsync(MasterListRequest request)
+        public async Task<ResponseJson> GetDocumentCategoryListAsync(MasterListRequest request)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
                 throw new AppException("Invalid login user.", 401);
@@ -514,9 +450,7 @@ namespace Application.Services
             (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetDocumentCategoryListAsync(request);
 
-            return new PagingMeta(
-                new Meta(1, result.Items.Count > 0 ? "Success" : "Data Not Found"),
-                new data(request.PageNo, result.TotalCount, result.NextPageAvailable, result.Items));
+            return new ResponseJson(new Meta(1, "Success"), result);
         }
         public async Task<ResponseJson> DocumentCategoryInsUpdtAsync(DocumentCategoryInsUpdt request)
         {
@@ -545,21 +479,6 @@ namespace Application.Services
 
             var message = id == 0 ? "added" : "updated";
             return new ResponseJson(new Meta(1, $"Document category {message} successfully"), new { CategoryID = savedId });
-        }
-        public async Task<ResponseJson> GetDocumentCategoryDetailAsync(int CategoryID)
-        {
-            if (_currentUserService.GetUserLoginId() <= 0)
-                throw new AppException("Invalid login user.", 401);
-
-            if (_currentUserService.GetTenantId() <= 0)
-                throw new AppException("Tenant access is required.", 403);
-
-            if (CategoryID <= 0)
-                throw new AppException("Document category ID must be positive.");
-
-            var result = await _dbService.GetDocumentCategoryDetailAsync(CategoryID)
-                ?? throw new AppException("Document category not found.", 404);
-            return new ResponseJson(new Meta(1, "Success"), result);
         }
         public async Task<ResponseJson> DeleteDocumentCategoryAsync(int CategoryID)
         {
@@ -626,21 +545,6 @@ namespace Application.Services
             var message = id == 0 ? "added" : "updated";
             return new ResponseJson(new Meta(1, $"Document subcategory {message} successfully"), new { SubCatID = savedId });
         }
-        public async Task<ResponseJson> GetDocumentSubCategoryDetailAsync(int SubCatID)
-        {
-            if (_currentUserService.GetUserLoginId() <= 0)
-                throw new AppException("Invalid login user.", 401);
-
-            if (_currentUserService.GetTenantId() <= 0)
-                throw new AppException("Tenant access is required.", 403);
-
-            if (SubCatID <= 0)
-                throw new AppException("Document subcategory ID must be positive.");
-
-            var result = await _dbService.GetDocumentSubCategoryDetailAsync(SubCatID)
-                ?? throw new AppException("Document subcategory not found.", 404);
-            return new ResponseJson(new Meta(1, "Success"), result);
-        }
         public async Task<ResponseJson> DeleteDocumentSubCategoryAsync(int SubCatID)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
@@ -706,21 +610,6 @@ namespace Application.Services
             var message = id == 0 ? "added" : "updated";
             return new ResponseJson(new Meta(1, $"Level 2 document subcategory {message} successfully"), new { SubCatID2 = savedId });
         }
-        public async Task<ResponseJson> GetDocumentSubCategoryLevel2DetailAsync(int SubCatID2)
-        {
-            if (_currentUserService.GetUserLoginId() <= 0)
-                throw new AppException("Invalid login user.", 401);
-
-            if (_currentUserService.GetTenantId() <= 0)
-                throw new AppException("Tenant access is required.", 403);
-
-            if (SubCatID2 <= 0)
-                throw new AppException("Level 2 document subcategory ID must be positive.");
-
-            var result = await _dbService.GetDocumentSubCategoryLevel2DetailAsync(SubCatID2)
-                ?? throw new AppException("Level 2 document subcategory not found.", 404);
-            return new ResponseJson(new Meta(1, "Success"), result);
-        }
         public async Task<ResponseJson> DeleteDocumentSubCategoryLevel2Async(int SubCatID2)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
@@ -743,7 +632,7 @@ namespace Application.Services
         }
 
 
-        public async Task<PagingMeta> GetPriorityListAsync(MasterListRequest request)
+        public async Task<ResponseJson> GetPriorityListAsync(MasterListRequest request)
         {
             if (_currentUserService.GetUserLoginId() <= 0)
                 throw new AppException("Invalid login user.", 401);
@@ -754,9 +643,7 @@ namespace Application.Services
             (request.PageNo, request.PageSize) = ListPagination.Normalize(request.PageNo, request.PageSize);
             var result = await _dbService.GetPriorityListAsync(request);
 
-            return new PagingMeta(
-                new Meta(1, result.Items.Count > 0 ? "Success" : "Data Not Found"),
-                new data(request.PageNo, result.TotalCount, result.NextPageAvailable, result.Items));
+            return new ResponseJson(new Meta(1, "Success"), result);
         }
         public async Task<ResponseJson> PriorityInsUpdtAsync(PriorityInsUpdt request)
         {
@@ -785,21 +672,6 @@ namespace Application.Services
 
             var message = id == 0 ? "added" : "updated";
             return new ResponseJson(new Meta(1, $"Priority {message} successfully"), new { PriorityID = savedId });
-        }
-        public async Task<ResponseJson> GetPriorityDetailAsync(int PriorityID)
-        {
-            if (_currentUserService.GetUserLoginId() <= 0)
-                throw new AppException("Invalid login user.", 401);
-
-            if (_currentUserService.GetTenantId() <= 0)
-                throw new AppException("Tenant access is required.", 403);
-
-            if (PriorityID <= 0)
-                throw new AppException("Priority ID must be positive.");
-
-            var result = await _dbService.GetPriorityDetailAsync(PriorityID)
-                ?? throw new AppException("Priority not found.", 404);
-            return new ResponseJson(new Meta(1, "Success"), result);
         }
         public async Task<ResponseJson> DeletePriorityAsync(int PriorityID)
         {

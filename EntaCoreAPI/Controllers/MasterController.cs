@@ -3,10 +3,11 @@ using Application.Interfaces;
 using Application.Interfaces.Database;
 using Application.Services;
 using Azure.Core;
-using Domain.Exceptions;
 using Infrastructure.Services;
+using Infrastructure.Options;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace EntaCoreAPI.Controllers
 {
@@ -17,9 +18,12 @@ namespace EntaCoreAPI.Controllers
     {
         private readonly IMasterService _service;
 
-        public MasterController(ITenantDapperConnectionFactory connectionFactory, IDapperConnectionFactory coreConnectionFactory, ICurrentUserService currentUserService)
+        public MasterController(ITenantDapperConnectionFactory connectionFactory, IDapperConnectionFactory coreConnectionFactory,
+            ICurrentUserService currentUserService, ITenantFolderService tenantFolderService, IFileStorageService fileStorageService,
+            IOptions<FileUploadOptions> fileUploadOptions, ILogger<MasterDbService> logger)
         {
-            var dbService = new MasterDbService(connectionFactory, coreConnectionFactory, currentUserService);
+            var dbService = new MasterDbService(connectionFactory, coreConnectionFactory, currentUserService,
+                tenantFolderService, fileStorageService, fileUploadOptions, logger);
             _service = new MasterService(currentUserService, dbService);
         }
 
@@ -56,9 +60,6 @@ namespace EntaCoreAPI.Controllers
         [HttpPost("PlantInsUpdt")]
         public Task<IActionResult> PlantInsUpdt([FromBody] PlantInsUpdt request) => ExecuteAsync(() => _service.PlantInsUpdtAsync(request));
 
-        [HttpGet("PlantDetail/{PlantID:int}")]
-        public Task<IActionResult> PlantDetail(int PlantID) => ExecuteAsync(() => _service.GetPlantDetailAsync(PlantID));
-
         [HttpDelete("PlantDelete/{PlantID:int}")]
         public Task<IActionResult> PlantDelete(int PlantID) => ExecuteAsync(() => _service.DeletePlantAsync(PlantID));
 
@@ -69,9 +70,6 @@ namespace EntaCoreAPI.Controllers
 
         [HttpPost("DepartmentInsUpdt")]
         public Task<IActionResult> DepartmentInsUpdt([FromBody] DepartmentInsUpdt request) => ExecuteAsync(() => _service.DepartmentInsUpdtAsync(request));
-
-        [HttpGet("DepartmentDetail/{DepartmentID:int}")]
-        public Task<IActionResult> DepartmentDetail(int DepartmentID) => ExecuteAsync(() => _service.GetDepartmentDetailAsync(DepartmentID));
 
         [HttpDelete("DepartmentDelete/{DepartmentID:int}")]
         public Task<IActionResult> DepartmentDelete(int DepartmentID) => ExecuteAsync(() => _service.DeleteDepartmentAsync(DepartmentID));
@@ -84,9 +82,6 @@ namespace EntaCoreAPI.Controllers
         [HttpPost("DesignationInsUpdt")]
         public Task<IActionResult> DesignationInsUpdt([FromBody] DesignationInsUpdt request) => ExecuteAsync(() => _service.DesignationInsUpdtAsync(request));
 
-        [HttpGet("DesignationDetail/{DesignationID:int}")]
-        public Task<IActionResult> DesignationDetail(int DesignationID) => ExecuteAsync(() => _service.GetDesignationDetailAsync(DesignationID));
-
         [HttpDelete("DesignationDelete/{DesignationID:int}")]
         public Task<IActionResult> DesignationDelete(int DesignationID) => ExecuteAsync(() => _service.DeleteDesignationAsync(DesignationID));
 
@@ -97,9 +92,6 @@ namespace EntaCoreAPI.Controllers
 
         [HttpPost("DocumentTypeInsUpdt")]
         public Task<IActionResult> DocumentTypeInsUpdt([FromBody] DocumentTypeInsUpdt request) => ExecuteAsync(() => _service.DocumentTypeInsUpdtAsync(request));
-
-        [HttpGet("DocumentTypeDetail/{DocTypeID:int}")]
-        public Task<IActionResult> DocumentTypeDetail(int DocTypeID) => ExecuteAsync(() => _service.GetDocumentTypeDetailAsync(DocTypeID));
 
         [HttpDelete("DocumentTypeDelete/{DocTypeID:int}")]
         public Task<IActionResult> DocumentTypeDelete(int DocTypeID) => ExecuteAsync(() => _service.DeleteDocumentTypeAsync(DocTypeID));
@@ -112,9 +104,6 @@ namespace EntaCoreAPI.Controllers
         [HttpPost("DocumentCategoryInsUpdt")]
         public Task<IActionResult> DocumentCategoryInsUpdt([FromBody] DocumentCategoryInsUpdt request) => ExecuteAsync(() => _service.DocumentCategoryInsUpdtAsync(request));
 
-        [HttpGet("DocumentCategoryDetail/{CategoryID:int}")]
-        public Task<IActionResult> DocumentCategoryDetail(int CategoryID) => ExecuteAsync(() => _service.GetDocumentCategoryDetailAsync(CategoryID));
-
         [HttpDelete("DocumentCategoryDelete/{CategoryID:int}")]
         public Task<IActionResult> DocumentCategoryDelete(int CategoryID) => ExecuteAsync(() => _service.DeleteDocumentCategoryAsync(CategoryID));
 
@@ -125,9 +114,6 @@ namespace EntaCoreAPI.Controllers
 
         [HttpPost("DocumentSubCategoryInsUpdt")]
         public Task<IActionResult> DocumentSubCategoryInsUpdt([FromBody] DocumentSubCategoryInsUpdt request) => ExecuteAsync(() => _service.DocumentSubCategoryInsUpdtAsync(request));
-
-        [HttpGet("DocumentSubCategoryDetail/{SubCatID:int}")]
-        public Task<IActionResult> DocumentSubCategoryDetail(int SubCatID) => ExecuteAsync(() => _service.GetDocumentSubCategoryDetailAsync(SubCatID));
 
         [HttpDelete("DocumentSubCategoryDelete/{SubCatID:int}")]
         public Task<IActionResult> DocumentSubCategoryDelete(int SubCatID) => ExecuteAsync(() => _service.DeleteDocumentSubCategoryAsync(SubCatID));
@@ -140,9 +126,6 @@ namespace EntaCoreAPI.Controllers
         [HttpPost("DocumentSubCategoryLevel2InsUpdt")]
         public Task<IActionResult> DocumentSubCategoryLevel2InsUpdt([FromBody] DocumentSubCategoryLevel2InsUpdt request) => ExecuteAsync(() => _service.DocumentSubCategoryLevel2InsUpdtAsync(request));
 
-        [HttpGet("DocumentSubCategoryLevel2Detail/{SubCatID2:int}")]
-        public Task<IActionResult> DocumentSubCategoryLevel2Detail(int SubCatID2) => ExecuteAsync(() => _service.GetDocumentSubCategoryLevel2DetailAsync(SubCatID2));
-
         [HttpDelete("DocumentSubCategoryLevel2Delete/{SubCatID2:int}")]
         public Task<IActionResult> DocumentSubCategoryLevel2Delete(int SubCatID2) => ExecuteAsync(() => _service.DeleteDocumentSubCategoryLevel2Async(SubCatID2));
 
@@ -154,23 +137,11 @@ namespace EntaCoreAPI.Controllers
         [HttpPost("PriorityInsUpdt")]
         public Task<IActionResult> PriorityInsUpdt([FromBody] PriorityInsUpdt request) => ExecuteAsync(() => _service.PriorityInsUpdtAsync(request));
 
-        [HttpGet("PriorityDetail/{PriorityID:int}")]
-        public Task<IActionResult> PriorityDetail(int PriorityID) => ExecuteAsync(() => _service.GetPriorityDetailAsync(PriorityID));
-
         [HttpDelete("PriorityDelete/{PriorityID:int}")]
         public Task<IActionResult> PriorityDelete(int PriorityID) => ExecuteAsync(() => _service.DeletePriorityAsync(PriorityID));
 
 
         private async Task<IActionResult> ExecuteAsync<T>(Func<Task<T>> action)
-        {
-            try
-            {
-                return Ok(await action());
-            }
-            catch (AppException ex)
-            {
-                return StatusCode(ex.StatusCode, new { message = ex.Message });
-            }
-        }
+            => Ok(await action());
     }
 }
