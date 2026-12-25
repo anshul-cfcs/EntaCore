@@ -30,7 +30,6 @@ namespace EntaCoreAPI.Controllers.DMS
             {
                 return StatusCode(ex.StatusCode, new { message = ex.Message });
             }
-
         }
 
         [HttpPost("DocumentInsUpdt")]

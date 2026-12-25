@@ -131,7 +131,7 @@ namespace Infrastructure.Services
             });
             parameters.Add("EmployeeID", employeeId, DbType.Guid);
             parameters.Add("JoiningDate", request.JoiningDate?.ToDateTime(TimeOnly.MinValue), DbType.Date);
-            parameters.Add("Dob", request.Dob, DbType.DateTime);
+            parameters.Add("Dob", request.Dob?.ToDateTime(TimeOnly.MinValue), DbType.Date);
 
             using var connection = await _connectionFactory.CreateConnectionAsync();
             using var coreConnection = _coreConnectionFactory.CreateConnection();
@@ -342,18 +342,18 @@ namespace Infrastructure.Services
                     Detail.Mobile = tenantResult?.Mobile;
                     Detail.IsActive = tenantResult?.IsActive;
                     Detail.StatusName = tenantResult?.StatusName;
-                    Detail.JoiningDate = tenantResult?.JoiningDate;
+                    Detail.JoiningDate = tenantResult?.JoiningDate is DateTime joiningDate ? DateOnly.FromDateTime(joiningDate) : null;
                     Detail.ProfilePhoto = tenantResult?.ProfilePhoto;
                     Detail.ProfilePhotoPath = GetImagePath(tenantResult?.ProfilePhoto, TenantFolderNames.Employee);
                     Detail.SignatureImage = tenantResult?.SignatureImage;
                     Detail.SignatureImagePath = GetImagePath(tenantResult?.SignatureImage, TenantFolderNames.Employee);
                     Detail.PFNO = tenantResult?.PFNO;
-                    Detail.Dob = tenantResult?.Dob;
+                    Detail.Dob = tenantResult?.Dob is DateTime dob ? DateOnly.FromDateTime(dob) : null;
                     Detail.PanNo = tenantResult?.PanNo;
                     Detail.AadharNo = tenantResult?.AadharNo;
                     Detail.IsExited = tenantResult?.IsExited;
                     Detail.ExitedText = tenantResult?.ExitedText;
-                    Detail.ExitDate = tenantResult?.ExitDate;
+                    Detail.ExitDate = tenantResult?.ExitDate is DateTime exitDate ? DateOnly.FromDateTime(exitDate) : null;
                     Detail.Comments = tenantResult?.Comments;
                     Detail.CreatedBy = tenantResult?.CreatedBy;
                     Detail.CreatedByName = tenantResult?.CreatedByName;
